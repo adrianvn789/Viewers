@@ -6,6 +6,7 @@ import DataSourceConfiguration from './DataSourceConfiguration.json';
 import DatePicker from './DatePicker.json';
 import ErrorBoundary from './ErrorBoundary.json';
 import Header from './Header.json';
+import Horus from './Horus.json';
 import HotkeysValidators from './HotkeysValidators.json';
 import MeasurementTable from './MeasurementTable.json';
 import DataRow from './DataRow.json';
@@ -42,6 +43,7 @@ export default {
     DatePicker,
     ErrorBoundary,
     Header,
+    Horus,
     HotkeysValidators,
     MeasurementTable,
     DataRow,
