@@ -1,0 +1,10 @@
+{
+  "Patient Information": "Informacion del paciente",
+  "Patient Sex": "Sexo del paciente",
+  "Weight": "Peso",
+  "Total Dose": "Dosis total",
+  "Half Life": "Vida media",
+  "Injection Time": "Hora de inyeccion",
+  "Acquisition Time": "Hora de adquisicion",
+  "Reload Data": "Recargar datos"
+}
