@@ -1,0 +1,18 @@
+{
+  "Display Set Messages": "Mensajes del conjunto de visualizacion",
+  "1": "No se encontraron instancias validas en la serie.",
+  "2": "El conjunto de visualizacion tiene informacion de posicion faltante.",
+  "3": "El conjunto de visualizacion no es un volumen 3D reconstruible.",
+  "4": "Los conjuntos de visualizacion de multiples fotogramas no tienen informacion de medida de pixeles.",
+  "5": "Los conjuntos de visualizacion de multiples fotogramas no tienen informacion de orientacion.",
+  "6": "Los conjuntos de visualizacion de multiples fotogramas no tienen informacion de posicion.",
+  "7": "El conjunto de visualizacion tiene fotogramas faltantes.",
+  "8": "El conjunto de visualizacion tiene espaciado irregular.",
+  "9": "El conjunto de visualizacion tiene dimensiones inconsistentes entre fotogramas.",
+  "10": "El conjunto de visualizacion tiene fotogramas con numero inconsistente de componentes.",
+  "11": "El conjunto de visualizacion tiene fotogramas con orientaciones inconsistentes.",
+  "12": "El conjunto de visualizacion tiene informacion de posicion inconsistente.",
+  "13": "Conjunto de visualizacion no soportado.",
+  "14": "El SOP Class UID {{ sopClassUid }} no esta soportado.",
+  "15": "Al conjunto de visualizacion le falta un SOP Class UID. Verifique el archivo."
+}
