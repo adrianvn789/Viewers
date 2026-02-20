@@ -65,7 +65,13 @@ const horusToolbarSections = {
   ],
 };
 
-// Override onModeEnter to register language toggle command and evaluate function
+// Override onModeEnter to register language toggle command and set Spanish default.
+//
+// NOTE: The evaluate function (evaluate.horus.languageToggle) is registered via
+// getToolbarModule in @ohif/extension-horus-ai, NOT here. The OHIF toolbar
+// resolves evaluate functions during toolbarService.register() which runs inside
+// basicOnModeEnter. Evaluate functions must be registered before that point,
+// and getToolbarModule runs during extension init (before any mode enters).
 function horusOnModeEnter({
   servicesManager,
   extensionManager,
@@ -84,8 +90,15 @@ function horusOnModeEnter({
 
   const { toolbarService } = servicesManager.services;
 
-  // Set Spanish as default language if no preference stored
-  if (!localStorage.getItem('i18nextLng')) {
+  // Set Spanish as default language on first visit.
+  //
+  // Why a separate key ('horus_lang_set')?
+  // i18next's LanguageDetector runs at module-init time (before onModeEnter) and
+  // stores the browser language (e.g. "en-US") in localStorage under 'i18nextLng'.
+  // Checking `!localStorage.getItem('i18nextLng')` would always find a value and
+  // never apply the Spanish default. Instead we use a Horus-specific flag that is
+  // only set AFTER the user has explicitly interacted with the language toggle.
+  if (!localStorage.getItem('horus_lang_set')) {
     i18n.changeLanguage('es');
     localStorage.setItem('i18nextLng', 'es');
   }
@@ -97,28 +110,14 @@ function horusOnModeEnter({
       const next = current === 'es' ? 'en-US' : 'es';
       i18n.changeLanguage(next);
       localStorage.setItem('i18nextLng', next);
+      // Mark that the user has explicitly chosen a language so future
+      // mode entries respect the preference instead of forcing Spanish.
+      localStorage.setItem('horus_lang_set', 'true');
       // No page reload -- react-i18next re-renders all components reactively.
-      // The toolbar label updates via the evaluate function below.
+      // The toolbar label updates via the evaluate function in horus-ai extension.
       toolbarService.refreshToolbarState();
     },
   });
-
-  // Register custom evaluate function for reactive toolbar label updates.
-  // This runs on every toolbar re-render cycle, returning the current label/tooltip
-  // dynamically based on the active language.
-  toolbarService.registerEvaluateFunction(
-    'evaluate.horus.languageToggle',
-    ({ button }) => {
-      const currentLang = i18n.language;
-      return {
-        label: currentLang === 'es' ? 'EN' : 'ES',
-        tooltip:
-          currentLang === 'es'
-            ? i18n.t('Horus:Switch to English')
-            : i18n.t('Horus:Switch to Spanish'),
-      };
-    }
-  );
 }
 
 export const modeInstance = {
