@@ -1,26 +1,25 @@
 import { id } from './id.js';
 import i18n from 'i18next';
+import getPanelModule from './getPanelModule';
+import getCommandsModule from './getCommandsModule';
+import getCustomizationModule from './getCustomizationModule';
 
 /**
  * Horus AI Analysis Extension
  *
- * Phase 2:
+ * Provides:
  *   - getToolbarModule: Registers the evaluate.horus.languageToggle function
  *     so the toolbar can resolve it during button setup (before onModeEnter).
- *
- * Phase 3 will add:
- *   - getPanelModule: AI status panel (pipeline progress, results)
- *   - getCommandsModule: AI analysis trigger commands
- *
- * When getPanelModule is added, the right side panel in the horus mode
- * will auto-enable via PanelService.EVENTS.PANELS_CHANGED -- no manual
- * wiring needed in the mode configuration.
+ *   - getPanelModule: AI status panel showing pipeline progress, modality,
+ *     error handling, and retry capabilities. Panel ID: aiStatus.
+ *   - getCommandsModule: Commands for retrying/triggering AI analysis.
+ *   - getCustomizationModule: Study list AI status icon customization.
  */
 const horusAiExtension = {
   id,
 
   /**
-   * Toolbar module — registers evaluate functions used by Horus toolbar buttons.
+   * Toolbar module -- registers evaluate functions used by Horus toolbar buttons.
    *
    * The OHIF ExtensionManager calls getToolbarModule during extension init
    * (before any mode enters) and auto-registers items that have an `evaluate`
@@ -46,8 +45,9 @@ const horusAiExtension = {
     ];
   },
 
-  // getPanelModule will be added in Phase 3
-  // getCommandsModule will be added in Phase 3
+  getPanelModule,
+  getCommandsModule,
+  getCustomizationModule,
 };
 
 export default horusAiExtension;

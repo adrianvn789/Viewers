@@ -19,6 +19,7 @@ const { TOOLBAR_SECTIONS } = ToolbarService;
 
 export const extensionDependencies = {
   ...basicDependencies,
+  '@ohif/extension-horus-ai': '@ohif/extension-horus-ai',
 };
 
 export const horusLayout = {
@@ -28,7 +29,7 @@ export const horusLayout = {
     ...basicLayout.props,
     leftPanels: [ohif.thumbnailList],
     leftPanelResizable: true,
-    rightPanels: [],
+    rightPanels: ['@ohif/extension-horus-ai.panelModule.aiStatus'],
     rightPanelClosed: true,
     rightPanelResizable: true,
   },
