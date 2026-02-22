@@ -123,15 +123,21 @@ async function appInit(appConfigOrFunc, defaultExtensions, defaultModes) {
       mode = await mode.modeFactory({ modeConfiguration, loadModules });
     }
 
-    if (modesById.has(id)) {
-      continue;
+    // Support modeFactory returning an array of modes (e.g., Horus CT/MR/XR variants).
+    // Backward-compatible: single objects are wrapped in an array and processed identically.
+    const modeArray = Array.isArray(mode) ? mode : [mode];
+
+    for (const m of modeArray) {
+      if (!m || typeof m !== 'object') {
+        continue;
+      }
+      const modeId = m.id || id;
+      if (modesById.has(modeId)) {
+        continue;
+      }
+      modesById.add(modeId);
+      appConfig.loadedModes.push(m);
     }
-    // Prevent duplication
-    modesById.add(id);
-    if (!mode || typeof mode !== 'object') {
-      continue;
-    }
-    appConfig.loadedModes.push(mode);
   }
   // Hack alert - don't touch the original modes definition,
   // but there are still dependencies on having the appConfig modes defined

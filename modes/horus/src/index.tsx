@@ -121,11 +121,12 @@ function horusOnModeEnter({
   });
 }
 
-export const modeInstance = {
+// Shared base config for all 3 Horus mode variants.
+// NOT exported as a mode itself -- each variant extends this with its own
+// id, displayName, and isValidMode.
+const baseModeConfig = {
   ...basicModeInstance,
-  id,
   routeName: 'viewer',
-  displayName: 'Horus',
   hide: false,
   routes: [horusRoute],
   extensions: extensionDependencies,
@@ -134,12 +135,69 @@ export const modeInstance = {
   toolbarButtons: horusToolbarButtons,
   toolbarSections: horusToolbarSections,
   onModeEnter: horusOnModeEnter,
+  onModeExit: basicModeInstance.onModeExit,
+  validationTags: { study: [], series: [] },
+  enableSegmentationEdit: false,
 };
 
+// --- Horus CT ---
+const horusCtInstance = {
+  ...baseModeConfig,
+  id: '@ohif/mode-horus-ct',
+  displayName: 'Horus CT',
+  isValidMode: function ({ modalities }) {
+    const list = modalities.split('\\');
+    return {
+      valid: list.includes('CT'),
+      description: 'Horus CT mode for computed tomography studies',
+    };
+  },
+};
+
+// --- Horus MR ---
+const horusMrInstance = {
+  ...baseModeConfig,
+  id: '@ohif/mode-horus-mr',
+  displayName: 'Horus MR',
+  isValidMode: function ({ modalities }) {
+    const list = modalities.split('\\');
+    return {
+      valid: list.includes('MR'),
+      description: 'Horus MR mode for magnetic resonance studies',
+    };
+  },
+};
+
+// --- Horus XR ---
+// XR covers CR (Computed Radiography) + DX (Digital Radiography) + XA (X-Ray Angiography)
+// + RF (Radiofluoroscopy) + MG (Mammography) + IO (Intra-Oral) + PX (Panoramic X-Ray)
+const horusXrInstance = {
+  ...baseModeConfig,
+  id: '@ohif/mode-horus-xr',
+  displayName: 'Horus XR',
+  isValidMode: function ({ modalities }) {
+    const list = modalities.split('\\');
+    const xrModalities = ['CR', 'DX', 'XA', 'RF', 'MG', 'IO', 'PX'];
+    return {
+      valid: list.some(m => xrModalities.includes(m)),
+      description: 'Horus XR mode for radiography and X-ray studies',
+    };
+  },
+};
+
+// modeFactory returns array of all 3 Horus modes.
+// appInit.js flattens array returns and registers each mode individually.
+function modeFactory({ modeConfiguration }) {
+  return [horusCtInstance, horusMrInstance, horusXrInstance];
+}
+
+// Keep backward-compatible exports: the CT mode as primary modeInstance
+export const modeInstance = horusCtInstance;
+
 const mode = {
-  ...basicMode,
-  id,
-  modeInstance,
+  id, // package id from id.js -- used for initial module loading only
+  modeFactory,
+  modeInstance: horusCtInstance,
   extensionDependencies,
 };
 
