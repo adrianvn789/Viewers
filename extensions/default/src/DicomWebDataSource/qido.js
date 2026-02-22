@@ -53,8 +53,11 @@ function processResults(qidoStudies) {
       mrn: getString(qidoStudy['00100020']) || '', // medicalRecordNumber
       patientName: utils.formatPN(getName(qidoStudy['00100010'])) || '',
       instances: Number(getString(qidoStudy['00201208'])) || 0, // number
+      numberOfStudyRelatedSeries: Number(getString(qidoStudy['00201206'])) || 0,
+      numberOfStudyRelatedInstances: Number(getString(qidoStudy['00201208'])) || 0,
       description: getString(qidoStudy['00081030']) || '',
       modalities: getString(getModalities(qidoStudy['00080060'], qidoStudy['00080061'])) || '',
+      referringPhysician: utils.formatPN(getName(qidoStudy['00080090'])) || '',
     })
   );
 
@@ -151,6 +154,8 @@ function mapParams(params, options = {}) {
   const commaSeparatedFields = [
     '00081030', // Study Description
     '00080060', // Modality
+    '00080090', // Referring Physician Name
+    '00201206', // Number of Study Related Series
     // Add more fields here if you want them in the result
   ].join(',');
 

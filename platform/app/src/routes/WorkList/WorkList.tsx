@@ -8,6 +8,8 @@ import isEqual from 'lodash.isequal';
 import { useTranslation } from 'react-i18next';
 //
 import filtersMeta from './filtersMeta.js';
+import HorusStatsBar from './HorusStatsBar';
+import HorusUploadFab from './HorusUploadFab';
 import { useAppConfig } from '@state';
 import { useDebounce, useSearchParams } from '../../hooks';
 import { utils, Types as coreTypes } from '@ohif/core';
@@ -258,11 +260,14 @@ function WorkList({
       accession,
       modalities,
       instances,
+      numberOfStudyRelatedSeries,
+      numberOfStudyRelatedInstances,
       description,
       mrn,
       patientName,
       date,
       time,
+      referringPhysician,
     } = study;
     const studyDate =
       date &&
@@ -306,7 +311,7 @@ function WorkList({
         {
           key: 'mrn',
           content: makeCopyTooltipCell(mrn),
-          gridCol: 3,
+          gridCol: 2,
         },
         {
           key: 'studyDate',
@@ -317,39 +322,47 @@ function WorkList({
             </>
           ),
           title: `${studyDate || ''} ${studyTime || ''}`,
-          gridCol: 5,
-        },
-        {
-          key: 'description',
-          content: makeCopyTooltipCell(description),
-          gridCol: 4,
+          gridCol: 3,
         },
         {
           key: 'modality',
           content: modalities,
           title: modalities,
+          gridCol: 2,
+        },
+        {
+          key: 'description',
+          content: makeCopyTooltipCell(description),
+          gridCol: 3,
+        },
+        {
+          key: 'referringPhysician',
+          content: makeCopyTooltipCell(referringPhysician || '--'),
           gridCol: 3,
         },
         {
           key: 'accession',
           content: makeCopyTooltipCell(accession),
-          gridCol: 3,
+          gridCol: 2,
         },
         {
-          key: 'instances',
+          key: 'series',
+          content: numberOfStudyRelatedSeries || '--',
+          title: (numberOfStudyRelatedSeries || 0).toString(),
+          gridCol: 1,
+        },
+        {
+          key: 'images',
+          content: numberOfStudyRelatedInstances || instances || '--',
+          title: (numberOfStudyRelatedInstances || instances || 0).toString(),
+          gridCol: 1,
+        },
+        {
+          key: 'aiStatus',
           content: (
-            <>
-              <Icons.GroupLayers
-                className={classnames('mr-2 inline-flex w-4', {
-                  'text-primary': isExpanded,
-                  'text-secondary-light': !isExpanded,
-                })}
-              />
-              {instances}
-            </>
+            <span className="text-xs text-[#8A8A8A]">--</span>
           ),
-          title: (instances || 0).toString(),
-          gridCol: 2,
+          gridCol: 3,
         },
       ],
       // Todo: This is actually running for all rows, even if they are
@@ -552,7 +565,7 @@ function WorkList({
   );
 
   return (
-    <div className="flex h-screen flex-col bg-black">
+    <div className="flex h-screen flex-col bg-[#0D0D0D]">
       <Header
         isSticky
         menuOptions={menuOptions}
@@ -580,14 +593,17 @@ function WorkList({
               }
             />
           </div>
+          <HorusStatsBar totalStudies={numOfStudies} isLoading={isLoadingData} />
           {hasStudies ? (
             <div className="flex grow flex-col">
-              <StudyListTable
-                tableDataSource={tableDataSource.slice(offset, offsetAndTake)}
-                numOfStudies={numOfStudies}
-                querying={querying}
-                filtersMeta={filtersMeta}
-              />
+              <div className="border-t border-[#C5A55A]/20">
+                <StudyListTable
+                  tableDataSource={tableDataSource.slice(offset, offsetAndTake)}
+                  numOfStudies={numOfStudies}
+                  querying={querying}
+                  filtersMeta={filtersMeta}
+                />
+              </div>
               <div className="grow">
                 <StudyListPagination
                   onChangePage={onPageNumberChange}
@@ -608,6 +624,10 @@ function WorkList({
           )}
         </ScrollArea>
       </div>
+      <HorusUploadFab
+        onClick={() => uploadProps && show(uploadProps)}
+        visible={!!uploadProps}
+      />
     </div>
   );
 }
@@ -629,8 +649,9 @@ const defaultFilterValues = {
     startDate: null,
     endDate: null,
   },
-  description: '',
   modalities: [],
+  description: '',
+  referringPhysician: '',
   accession: '',
   sortBy: '',
   sortDirection: 'none',
