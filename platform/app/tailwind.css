@@ -1,4 +1,6 @@
 /* IMPORT CUSTOM FONT */
+@import '../ui-next/src/assets/fonts-horus.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

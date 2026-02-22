@@ -29,49 +29,49 @@ module.exports = {
       },
 
       primary: {
-        light: '#5acce6',
-        main: '#0944b3',
-        dark: '#090c29',
-        active: '#348cfd',
+        light: '#FFD700',       /* bright gold */
+        main: '#D4AF37',        /* deep gold */
+        dark: '#0D0D0D',        /* dark base */
+        active: '#D4AF37',      /* deep gold (was '#348cfd' OHIF blue) */
       },
       inputfield: {
-        main: '#3a3f99',
-        disabled: '#2b166b',
-        focus: '#5acce6',
-        placeholder: '#39383f',
+        main: '#252525',        /* elevated dark */
+        disabled: '#1A1A1A',    /* dark surface */
+        focus: '#D4AF37',       /* deep gold focus */
+        placeholder: '#8A8A8A', /* secondary text */
       },
 
       secondary: {
-        light: '#3a3f99',
-        main: '#2b166b',
-        dark: '#041c4a',
-        active: '#1f1f27',
+        light: '#252525',       /* elevated dark */
+        main: '#1A1A1A',        /* dark surface */
+        dark: '#0D0D0D',        /* dark base */
+        active: '#1A1A1A',      /* dark surface */
       },
 
       indigo: {
-        dark: '#0b1a42',
+        dark: '#0D0D0D',        /* remap to Horus dark base */
       },
 
       common: {
-        bright: '#e1e1e1',
-        light: '#a19fad',
+        bright: '#E8E8E8',      /* text primary */
+        light: '#8A8A8A',       /* text secondary */
         main: '#fff',
-        dark: '#726f7e',
-        active: '#2c3074',
+        dark: '#6B6B6B',        /* slightly lighter dark text */
+        active: '#1A1A1A',      /* dark surface */
       },
       bkg: {
-        low: '#050615',
-        med: '#090C29',
-        full: '#041C4A',
+        low: '#0D0D0D',         /* dark base */
+        med: '#1A1A1A',         /* dark surface */
+        full: '#252525',        /* elevated dark */
       },
       info: {
         primary: '#FFFFFF',
-        secondary: '#7BB2CE',
+        secondary: '#8A8A8A',
       },
       actions: {
-        primary: '#348CFD',
-        highlight: '#5ACCE6',
-        hover: 'rgba(52, 140, 253, 0.2)',
+        primary: '#D4AF37',     /* deep gold */
+        highlight: '#FFD700',   /* bright gold */
+        hover: 'rgba(212, 175, 55, 0.2)', /* gold hover with transparency */
       },
       customgreen: {
         100: '#05D97C',
