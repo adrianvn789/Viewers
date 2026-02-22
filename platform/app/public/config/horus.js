@@ -8,6 +8,81 @@ window.config = {
   strictZSpacingForVolumeViewport: true,
   groupEnabledModesFirst: true,
   experimentalStudyBrowserSort: false,
+  whiteLabeling: {
+    createLogoComponentFn: function(React) {
+      return React.createElement('a', {
+        href: '/',
+        style: { display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' },
+      }, [
+        // Eye of Horus SVG -- monochrome gold, medical-clean style
+        React.createElement('svg', {
+          key: 'icon',
+          width: '28',
+          height: '28',
+          viewBox: '0 0 64 64',
+          fill: 'none',
+          xmlns: 'http://www.w3.org/2000/svg',
+        }, [
+          // Outer eye shape
+          React.createElement('path', {
+            key: 'eye-outer',
+            d: 'M4 32 C4 32 16 12 32 12 C48 12 60 32 60 32 C60 32 48 44 32 44 C16 44 4 32 4 32Z',
+            stroke: '#D4AF37',
+            strokeWidth: '2.5',
+            fill: 'none',
+            strokeLinejoin: 'round',
+          }),
+          // Iris circle
+          React.createElement('circle', {
+            key: 'iris',
+            cx: '32',
+            cy: '30',
+            r: '10',
+            stroke: '#D4AF37',
+            strokeWidth: '2',
+            fill: 'none',
+          }),
+          // Pupil
+          React.createElement('circle', {
+            key: 'pupil',
+            cx: '32',
+            cy: '30',
+            r: '4',
+            fill: '#D4AF37',
+          }),
+          // Teardrop / tail (distinctive Eye of Horus element)
+          React.createElement('path', {
+            key: 'tail',
+            d: 'M32 44 C32 44 28 52 24 56',
+            stroke: '#D4AF37',
+            strokeWidth: '2.5',
+            strokeLinecap: 'round',
+            fill: 'none',
+          }),
+          // Brow line
+          React.createElement('path', {
+            key: 'brow',
+            d: 'M8 24 C8 24 20 8 36 8 C48 8 56 18 58 24',
+            stroke: '#D4AF37',
+            strokeWidth: '2',
+            strokeLinecap: 'round',
+            fill: 'none',
+          }),
+        ]),
+        // "HORUS MEDICAL" text
+        React.createElement('span', {
+          key: 'text',
+          style: {
+            fontFamily: 'Montserrat, sans-serif',
+            fontSize: '15px',
+            fontWeight: '600',
+            letterSpacing: '0.08em',
+            color: '#E8E8E8',
+          },
+        }, 'HORUS MEDICAL'),
+      ]);
+    },
+  },
   extensions: [],
   modes: [],
   defaultDataSourceName: 'horusGateway',

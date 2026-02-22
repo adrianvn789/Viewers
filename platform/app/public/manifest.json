@@ -1,7 +1,7 @@
 {
-  "name": "OHIF Viewer",
-  "short_name": "Viewer",
-  "description": "OHIF Viewer",
+  "name": "Horus Medical",
+  "short_name": "Horus",
+  "description": "Horus Medical - AI-Powered DICOM Viewer",
   "dir": "auto",
   "lang": "en-US",
   "orientation": "any",
@@ -53,7 +53,7 @@
     }
   ],
   "start_url": "./index.html",
-  "background_color": "#000000",
+  "background_color": "#0D0D0D",
   "display": "standalone",
-  "theme_color": "#20a5d6"
+  "theme_color": "#D4AF37"
 }
