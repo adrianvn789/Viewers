@@ -1,19 +1,23 @@
 import StudyListAiStatusIcon from './components/StudyListAiStatusIcon';
+import HorusAboutModal from './customizations/HorusAboutModal';
 
 /**
  * Customization Module for the horus-ai extension.
  *
- * Adds AI status customizations that can be consumed by the OHIF study list
- * and other customization-aware components.
+ * Provides two customization sets:
  *
- * The primary customization provides the StudyListAiStatusIcon component
- * for rendering a small colored dot per study row indicating AI processing
- * status (gray/yellow/green/red).
+ * 1. 'horus-ai.studyListAiStatus' (named) — StudyListAiStatusIcon component
+ *    for rendering a small colored dot per study row indicating AI processing
+ *    status (gray/yellow/green/red).
  *
- * Integration approach: The study list AI status is provided as a named
- * customization. The horus mode's onModeEnter can use this to inject
- * the AI status column. OHIF's CustomizationService makes the component
- * available to any consumer that looks up 'horus-ai.studyListAiStatusIcon'.
+ * 2. 'default' — Overrides for OHIF built-in customizations:
+ *    - ohif.aboutModal: Replaces the default "About OHIF Viewer" modal with
+ *      Horus Medical branding (Eye of Horus logo, version, description).
+ *
+ * Because horus-ai is loaded AFTER the default extension (per pluginConfig.json
+ * ordering), its 'default' customizations merge on top of the default extension's
+ * 'default' set, effectively replacing ohif.aboutModal while keeping all other
+ * default customizations intact.
  */
 export default function getCustomizationModule() {
   return [
@@ -30,6 +34,12 @@ export default function getCustomizationModule() {
          * Batch status endpoint for fetching AI status for multiple studies at once.
          */
         batchEndpoint: '/api/v1/ai/studies/ai-status/batch',
+      },
+    },
+    {
+      name: 'default',
+      value: {
+        'ohif.aboutModal': HorusAboutModal,
       },
     },
   ];
