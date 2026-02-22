@@ -28,6 +28,7 @@ window.config = {
         supportsFuzzyMatching: false,
         supportsWildcard: false,
         omitQuotationForMultipartRequest: true,
+        dicomUploadEnabled: true,
         bulkDataURI: {
           enabled: true,
           relativeResolution: 'studies',
