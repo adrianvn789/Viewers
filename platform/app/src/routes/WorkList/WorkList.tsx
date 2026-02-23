@@ -168,6 +168,25 @@ function WorkList({
     });
   };
 
+  const handleDeleteStudy = async (studyInstanceUid) => {
+    if (!window.confirm('Are you sure you want to delete this study? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      const response = await fetch(`/dicom-web/studies/${studyInstanceUid}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) {
+        onRefresh();
+      } else {
+        alert('Failed to delete study. Please try again.');
+      }
+    } catch (error) {
+      console.error('Delete study error:', error);
+      alert('Failed to delete study. Network error.');
+    }
+  };
+
   // Set body style
   useEffect(() => {
     document.body.classList.add('bg-black');
@@ -358,9 +377,21 @@ function WorkList({
           gridCol: 1,
         },
         {
-          key: 'aiStatus',
+          key: 'actions',
           content: (
-            <span className="text-xs text-[#8A8A8A]">--</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[#8A8A8A]">--</span>
+              <button
+                className="ml-auto rounded p-1 text-[#8A8A8A] transition-colors hover:bg-red-900/30 hover:text-red-400"
+                title="Delete study"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteStudy(studyInstanceUid);
+                }}
+              >
+                <Icons.Delete className="h-4 w-4" />
+              </button>
+            </div>
           ),
           gridCol: 3,
         },

@@ -139,8 +139,8 @@ const filtersMeta = [
     gridCol: 1,
   },
   {
-    name: 'aiStatus',
-    displayName: 'AI',
+    name: 'actions',
+    displayName: '',
     inputType: 'None',
     isSortable: false,
     gridCol: 3,
