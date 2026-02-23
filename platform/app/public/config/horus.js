@@ -8,6 +8,9 @@ window.config = {
   strictZSpacingForVolumeViewport: true,
   groupEnabledModesFirst: true,
   experimentalStudyBrowserSort: false,
+  investigationalUseDialog: {
+    option: 'never',
+  },
   whiteLabeling: {
     createLogoComponentFn: function(React) {
       return React.createElement('a', {
