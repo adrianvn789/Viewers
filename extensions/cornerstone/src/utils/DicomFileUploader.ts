@@ -118,7 +118,6 @@ export default class DicomFileUploader extends PubSubService {
           }
 
           if (!this._checkDicomFile(dicomFile)) {
-            // The file is not DICOM
             this._reject(
               reject,
               new UploadRejection(UploadStatus.Failed, 'Not a valid DICOM file.')
@@ -194,7 +193,7 @@ export default class DicomFileUploader extends PubSubService {
   }
 
   private _checkDicomFile(arrayBuffer: ArrayBuffer) {
-    if (arrayBuffer.length <= 132) {
+    if (arrayBuffer.byteLength <= 132) {
       return false;
     }
     const arr = new Uint8Array(arrayBuffer.slice(128, 132));
