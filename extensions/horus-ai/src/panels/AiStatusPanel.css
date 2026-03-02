@@ -47,3 +47,24 @@
 .ai-spin-dot {
   animation: ai-spin-dot 1.5s ease-in-out infinite;
 }
+
+/* Opacity slider thumb styling */
+.horus-opacity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: hsl(45, 100%, 50%);
+  cursor: pointer;
+  border: none;
+}
+
+.horus-opacity-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: hsl(45, 100%, 50%);
+  cursor: pointer;
+  border: none;
+}
