@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 interface StudyListAiStatusIconProps {
   /** Overall AI status for this study */
-  status: 'none' | 'queued' | 'processing' | 'complete' | 'failed';
+  status: 'none' | 'queued' | 'processing' | 'awaiting_input' | 'complete' | 'failed';
 }
 
 /**
@@ -12,6 +12,7 @@ interface StudyListAiStatusIconProps {
  * Uses the same traffic-light color scheme as ToolbarAiBadge:
  * - 'none': no icon rendered
  * - 'queued': gray dot
+ * - 'awaiting_input': amber/gold dot (needs radiologist action)
  * - 'processing': yellow dot with subtle pulse
  * - 'complete': green dot
  * - 'failed': red dot (per CONTEXT.md: failures must be immediately apparent)
@@ -42,6 +43,8 @@ function getStatusStyle(
   switch (status) {
     case 'queued':
       return { dotClass: 'bg-gray-400', label: `AI: ${t('Queued')}` };
+    case 'awaiting_input':
+      return { dotClass: 'bg-amber-400', label: `AI: ${t('pendingRegionSelection')}` };
     case 'processing':
       return { dotClass: 'bg-yellow-400 ai-pulse', label: `AI: ${t('Processing')}` };
     case 'complete':
