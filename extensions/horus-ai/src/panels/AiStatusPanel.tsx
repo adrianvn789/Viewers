@@ -1,9 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAiStatus } from '../hooks/useAiStatus';
+import { useSegmentationDisplay } from '../hooks/useSegmentationDisplay';
 import type { OverallStatus, StepState } from '../hooks/useAiStatus';
 import PipelineStepRow from '../components/PipelineStepRow';
 import ToolbarAiBadge from '../components/ToolbarAiBadge';
+import StructureSelector from '../components/StructureSelector';
+import SegmentationControls from '../components/SegmentationControls';
 import './AiStatusPanel.css';
 
 interface AiStatusPanelProps {
@@ -20,20 +23,30 @@ interface AiStatusPanelProps {
  * - Step-by-step pipeline progress (Classification, Segmentation, Volumetry, Report)
  * - X-ray / unsupported modality message
  * - Error display with retry button and expandable technical details
- * - "Analyze further" button (disabled in Phase 3)
+ *
+ * Phase 4 segmentation workflow:
+ * - Section A: StructureSelector when segmentation === 'awaiting_input'
+ * - Section B: Progress bar when segmentation === 'running'
+ * - Section C: SegmentationControls when segmentation === 'complete'
+ * - "Analyze more" toggles back to StructureSelector with already-segmented grayed out
  *
  * Connected to the AI service via SSE for real-time status updates.
- * Shows a toast notification when analysis transitions from processing to complete.
+ * Shows toast notifications on analysis and segmentation completion.
  */
 function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps) {
   const { t } = useTranslation('Horus');
   const [showDetails, setShowDetails] = useState(false);
+  // "Analyze more" mode: show selector again after segmentation completes
+  const [showAnalyzeMore, setShowAnalyzeMore] = useState(false);
 
   // Get the current study's StudyInstanceUID from the active display set
   const studyInstanceUID = getActiveStudyUID(servicesManager);
 
   // Connect to SSE for real-time status
   const status = useAiStatus(studyInstanceUID);
+
+  // Segmentation display hook for hiding overlays on completion
+  const { hideAll, segmentations } = useSegmentationDisplay(servicesManager);
 
   // Toast notification on processing -> complete transition
   const prevOverallRef = useRef<OverallStatus>(status.overall);
@@ -52,12 +65,54 @@ function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps)
           });
         }
       } catch (err) {
-        // Notification service may not be available in all contexts
         console.warn('[horus-ai] Could not show completion toast:', err);
       }
     }
     prevOverallRef.current = status.overall;
   }, [status.overall, servicesManager, t]);
+
+  // Segmentation completion: toast + hide all overlays
+  const prevSegRef = useRef<StepState>(status.segmentation);
+  useEffect(() => {
+    if (
+      prevSegRef.current === 'running' &&
+      status.segmentation === 'complete'
+    ) {
+      // Show segmentation completion toast
+      try {
+        const { uiNotificationService } = servicesManager.services;
+        const count = status.segmented_structures?.length || 0;
+        if (uiNotificationService && count > 0) {
+          uiNotificationService.show({
+            title: t('segmentationComplete', { count }),
+            type: 'success',
+            duration: 4000,
+          });
+        }
+      } catch (err) {
+        console.warn('[horus-ai] Could not show segmentation toast:', err);
+      }
+
+      // Hide all overlays by default
+      try {
+        const { viewportGridService } = servicesManager.services;
+        const viewportId = viewportGridService.getActiveViewportId();
+        if (viewportId && segmentations.length > 0) {
+          const seg = segmentations[0];
+          const segmentCount = status.segmented_structures?.length || 0;
+          if (seg?.segmentationId && segmentCount > 0) {
+            hideAll(viewportId, seg.segmentationId, segmentCount);
+          }
+        }
+      } catch (err) {
+        console.warn('[horus-ai] Could not hide overlays:', err);
+      }
+
+      // Reset analyze-more mode
+      setShowAnalyzeMore(false);
+    }
+    prevSegRef.current = status.segmentation;
+  }, [status.segmentation, status.segmented_structures, servicesManager, t, hideAll, segmentations]);
 
   // Pipeline steps configuration
   const steps: Array<{ name: string; stateKey: keyof typeof status }> = [
@@ -71,6 +126,29 @@ function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps)
     commandsManager.runCommand('retryAiAnalysis');
   };
 
+  // Callback when segmentation is triggered from StructureSelector
+  const handleSegmentationTriggered = useCallback(() => {
+    setShowAnalyzeMore(false);
+  }, []);
+
+  // Set of already-segmented structure IDs for "Analyze more" flow
+  const alreadySegmented = useMemo(() => {
+    return new Set(status.segmented_structures || []);
+  }, [status.segmented_structures]);
+
+  // Parse seg_progress for progress bar
+  const segProgress = useMemo(() => {
+    if (!status.seg_progress) return null;
+    const parts = status.seg_progress.split('/');
+    if (parts.length === 2) {
+      return {
+        completed: parseInt(parts[0], 10) || 0,
+        total: parseInt(parts[1], 10) || 0,
+      };
+    }
+    return null;
+  }, [status.seg_progress]);
+
   // Check for X-ray or unsupported modality messages
   const isXray = status.detected_modality === 'X-ray';
   const isUnsupported =
@@ -79,6 +157,13 @@ function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps)
       status.detected_modality !== 'CT' &&
       status.detected_modality !== 'X-ray' &&
       status.classification === 'complete');
+
+  // Determine which segmentation section to show
+  const showSelector =
+    status.segmentation === 'awaiting_input' || showAnalyzeMore;
+  const showProgress = status.segmentation === 'running' && !showAnalyzeMore;
+  const showControls =
+    status.segmentation === 'complete' && !showAnalyzeMore;
 
   return (
     <div className="flex flex-col gap-3 p-3 text-white">
@@ -128,7 +213,10 @@ function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps)
               key={step.name}
               name={step.name}
               state={status[step.stateKey] as StepState}
-              isActive={status[step.stateKey] === 'running'}
+              isActive={
+                status[step.stateKey] === 'running' ||
+                status[step.stateKey] === 'awaiting_input'
+              }
             />
           ))}
         </div>
@@ -167,15 +255,58 @@ function AiStatusPanel({ servicesManager, commandsManager }: AiStatusPanelProps)
         </div>
       )}
 
-      {/* Analyze further button (disabled in Phase 3) */}
-      {status.overall === 'complete' && (
-        <button
-          className="mt-2 rounded bg-blue-700/50 px-3 py-2 text-sm font-medium text-gray-400 cursor-not-allowed"
-          disabled
-          title={t('Structure selection available in next update')}
-        >
-          {t('Analyze further')}
-        </button>
+      {/* --- Phase 4: Segmentation Workflow Sections --- */}
+
+      {/* Section A: Region Selection (awaiting_input or "Analyze more") */}
+      {showSelector && (
+        <div className="border-t border-[hsl(0,0%,15%)] pt-3">
+          <StructureSelector
+            studyId={studyInstanceUID}
+            alreadySegmented={alreadySegmented}
+            onSegmentationTriggered={handleSegmentationTriggered}
+          />
+        </div>
+      )}
+
+      {/* Section B: Segmentation Progress (running) */}
+      {showProgress && segProgress && (
+        <div className="border-t border-[hsl(0,0%,15%)] pt-3 flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="ai-spin h-3.5 w-3.5 rounded-full border-2 border-yellow-400 border-t-transparent flex-shrink-0" />
+            <span className="text-sm text-gray-300">
+              {t('segmentationProgress', {
+                completed: segProgress.completed,
+                total: segProgress.total,
+              })}
+            </span>
+          </div>
+          {/* Progress bar */}
+          <div className="h-1.5 w-full rounded-full bg-[hsl(0,0%,15%)] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-yellow-500 transition-all duration-300"
+              style={{
+                width: `${
+                  segProgress.total > 0
+                    ? (segProgress.completed / segProgress.total) * 100
+                    : 0
+                }%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Section C: Segmentation Controls (complete) */}
+      {showControls && (
+        <div className="border-t border-[hsl(0,0%,15%)] pt-3">
+          <SegmentationControls
+            studyId={studyInstanceUID}
+            segmentedStructures={status.segmented_structures || []}
+            failedStructures={status.failed_structures || []}
+            servicesManager={servicesManager}
+            onAnalyzeMore={() => setShowAnalyzeMore(true)}
+          />
+        </div>
       )}
     </div>
   );
@@ -217,23 +348,29 @@ function OverallStatusLabel({
   overall: OverallStatus;
   t: (key: string) => string;
 }) {
-  const colorClass = {
+  const colorClass: Record<OverallStatus, string> = {
     none: 'text-gray-400',
     queued: 'text-gray-300',
     processing: 'text-yellow-400',
+    awaiting_input: 'text-amber-400',
     complete: 'text-green-400',
     failed: 'text-red-400',
-  }[overall];
+  };
 
-  const labelKey = {
+  const labelKey: Record<OverallStatus, string> = {
     none: 'Pending',
     queued: 'Queued',
     processing: 'Processing',
+    awaiting_input: 'awaitingInput',
     complete: 'Complete',
     failed: 'Failed',
-  }[overall];
+  };
 
-  return <span className={`text-sm font-medium ${colorClass}`}>{t(labelKey)}</span>;
+  return (
+    <span className={`text-sm font-medium ${colorClass[overall] || 'text-gray-400'}`}>
+      {t(labelKey[overall] || 'Pending')}
+    </span>
+  );
 }
 
 export default AiStatusPanel;

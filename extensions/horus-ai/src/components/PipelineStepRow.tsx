@@ -16,6 +16,7 @@ interface PipelineStepRowProps {
  *
  * Status icons:
  * - pending: gray circle
+ * - awaiting_input: amber clock (needs user action)
  * - running: yellow spinning indicator
  * - complete: green checkmark
  * - failed: red X
@@ -37,9 +38,11 @@ function PipelineStepRow({ name, state, isActive }: PipelineStepRowProps) {
             ? 'text-white'
             : state === 'running'
               ? 'text-yellow-400'
-              : state === 'failed'
-                ? 'text-red-400'
-                : 'text-gray-400'
+              : state === 'awaiting_input'
+                ? 'text-amber-400'
+                : state === 'failed'
+                  ? 'text-red-400'
+                  : 'text-gray-400'
         }`}
       >
         {t(name)}
@@ -55,6 +58,23 @@ function StatusIcon({ state }: { state: StepState }) {
       return (
         <span className="flex h-4 w-4 items-center justify-center">
           <span className="h-2.5 w-2.5 rounded-full border border-gray-500" />
+        </span>
+      );
+    case 'awaiting_input':
+      return (
+        <span className="flex h-4 w-4 items-center justify-center text-amber-400">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            className="h-3.5 w-3.5"
+          >
+            <path
+              fillRule="evenodd"
+              d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z"
+              clipRule="evenodd"
+            />
+          </svg>
         </span>
       );
     case 'running':
@@ -110,6 +130,8 @@ function capitalizeState(state: StepState): string {
   switch (state) {
     case 'pending':
       return 'Pending';
+    case 'awaiting_input':
+      return 'awaitingInput';
     case 'running':
       return 'Running';
     case 'complete':

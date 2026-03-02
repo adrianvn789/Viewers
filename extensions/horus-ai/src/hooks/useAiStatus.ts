@@ -2,13 +2,15 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 /**
  * Overall pipeline status.
+ * Phase 4 adds 'awaiting_input' for studies waiting on region selection.
  */
-export type OverallStatus = 'none' | 'queued' | 'processing' | 'complete' | 'failed';
+export type OverallStatus = 'none' | 'queued' | 'processing' | 'awaiting_input' | 'complete' | 'failed';
 
 /**
  * Individual step state.
+ * Phase 4 adds 'awaiting_input' for the segmentation step when regions need selection.
  */
-export type StepState = 'pending' | 'running' | 'complete' | 'failed' | 'skipped';
+export type StepState = 'pending' | 'running' | 'awaiting_input' | 'complete' | 'failed' | 'skipped';
 
 /**
  * Full pipeline status returned by the SSE endpoint.
@@ -21,6 +23,12 @@ export interface PipelineStatus {
   report: StepState;
   detected_modality?: string;
   error?: string;
+  /** Progress string during active segmentation, e.g. "5/12" */
+  seg_progress?: string;
+  /** Structure IDs that completed segmentation */
+  segmented_structures?: string[];
+  /** Structure IDs that failed during segmentation */
+  failed_structures?: string[];
 }
 
 const DEFAULT_STATUS: PipelineStatus = {
@@ -69,6 +77,9 @@ export function useAiStatus(studyInstanceUID: string): PipelineStatus {
           report: data.report || prev.report,
           detected_modality: data.detected_modality || prev.detected_modality,
           error: data.error || undefined,
+          seg_progress: data.seg_progress || undefined,
+          segmented_structures: data.segmented_structures || prev.segmented_structures,
+          failed_structures: data.failed_structures || prev.failed_structures,
         }));
       } catch (e) {
         console.warn('[horus-ai] Failed to parse AI status event:', e);
