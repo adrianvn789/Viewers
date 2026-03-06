@@ -1,5 +1,6 @@
 import { id } from './id.js';
 import i18n from 'i18next';
+import { ToolbarService } from '@ohif/core';
 import {
   initToolGroups,
   toolbarButtons,
@@ -38,10 +39,18 @@ export const horusRoute = {
   layoutInstance: horusLayout,
 };
 
-// Toolbar: use basic buttons and sections as-is.
+// Toolbar: use basic buttons and sections, with Reset promoted to the primary row
+// so radiologists can one-click reset viewport without opening the MoreTools dropdown.
 // Language toggle has moved from the toolbar to the header (globe icon next to gear).
+const { TOOLBAR_SECTIONS } = ToolbarService;
 const horusToolbarButtons = [...toolbarButtons];
-const horusToolbarSections = { ...basicToolbarSections };
+const horusToolbarSections = {
+  ...basicToolbarSections,
+  [TOOLBAR_SECTIONS.primary]: [
+    ...basicToolbarSections[TOOLBAR_SECTIONS.primary],
+    'Reset',
+  ],
+};
 
 // Override onModeEnter to register language toggle command and set Spanish default.
 //
