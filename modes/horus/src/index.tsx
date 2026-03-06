@@ -130,7 +130,7 @@ const baseModeConfig = {
   hide: false,
   routes: [horusRoute],
   extensions: extensionDependencies,
-  hangingProtocol: 'default',
+  hangingProtocol: ['@ohif/mnGrid'],
   sopClassHandlers: basicModeInstance.sopClassHandlers,
   toolbarButtons: horusToolbarButtons,
   toolbarSections: horusToolbarSections,
