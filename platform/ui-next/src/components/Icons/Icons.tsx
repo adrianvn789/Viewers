@@ -19,6 +19,7 @@ import EyeHidden from './Sources/EyeHidden';
 import EyeVisible from './Sources/EyeVisible';
 import FeedbackComplete from './Sources/FeedbackComplete';
 import GearSettings from './Sources/GearSettings';
+import Globe from './Sources/Globe';
 import Hide from './Sources/Hide';
 import IconMPR from './Sources/IconMPR';
 import Info from './Sources/Info';
@@ -492,6 +493,7 @@ export const Icons = {
   EyeVisible,
   FeedbackComplete,
   GearSettings,
+  Globe,
   Hide,
   IconMPR,
   Info,
@@ -666,6 +668,7 @@ export const Icons = {
   'icon-tool-contract': (props: IconProps) => ToolContract(props),
   'icon-tool-shape': (props: IconProps) => ToolShape(props),
   link: (props: IconProps) => Link(props),
+  'icon-globe': (props: IconProps) => Globe(props),
   'icon-color-lut': (props: IconProps) => IconColorLUT(props),
   'icon-link': (props: IconProps) => Link(props),
   'icon-clear': (props: IconProps) => Clear(props),

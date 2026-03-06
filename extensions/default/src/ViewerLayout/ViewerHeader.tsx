@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-
 import { Button, Header, Icons, useModal } from '@ohif/ui-next';
 import { useSystem } from '@ohif/core';
 import { Toolbar } from '../Toolbar/Toolbar';
@@ -36,8 +35,24 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
     });
   };
 
-  const { t } = useTranslation();
+  const { t, i18n: i18nInstance } = useTranslation();
   const { show } = useModal();
+
+  // Language toggle: only render when the toggleLanguage command is registered (Horus modes).
+  const hasLanguageToggle = useMemo(() => {
+    try {
+      return !!commandsManager.getCommand('toggleLanguage', 'DEFAULT');
+    } catch {
+      return false;
+    }
+  }, [commandsManager]);
+
+  const currentLang = i18nInstance.language;
+  const targetLang = currentLang === 'es' ? 'EN' : 'ES';
+
+  const onToggleLanguage = useCallback(() => {
+    commandsManager.run('toggleLanguage');
+  }, [commandsManager]);
 
   const AboutModal = customizationService.getCustomization(
     'ohif.aboutModal'
@@ -95,6 +110,20 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
             appConfig={appConfig}
           />
         )
+      }
+      LanguageToggle={
+        hasLanguageToggle ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-primary hover:bg-muted flex items-center gap-1"
+            onClick={onToggleLanguage}
+            title={t('Horus:Switch language')}
+          >
+            <Icons.Globe className="h-5 w-5" />
+            <span className="text-xs font-medium">{targetLang}</span>
+          </Button>
+        ) : undefined
       }
       UndoRedo={
         <div className="text-primary flex cursor-pointer items-center">

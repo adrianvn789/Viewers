@@ -31,6 +31,7 @@ interface HeaderProps {
   PatientInfo?: ReactNode;
   Secondary?: ReactNode;
   UndoRedo?: ReactNode;
+  LanguageToggle?: ReactNode;
 }
 
 function Header({
@@ -43,6 +44,7 @@ function Header({
   PatientInfo,
   UndoRedo,
   Secondary,
+  LanguageToggle,
   ...props
 }: HeaderProps): ReactNode {
   const onClickReturn = () => {
@@ -85,6 +87,12 @@ function Header({
             <div className="border-muted mx-1.5 h-[25px] border-r"></div>
             {PatientInfo}
             <div className="border-muted mx-1.5 h-[25px] border-r"></div>
+            {LanguageToggle && (
+              <>
+                {LanguageToggle}
+                <div className="border-muted mx-1.5 h-[25px] border-r"></div>
+              </>
+            )}
             <div className="flex-shrink-0">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

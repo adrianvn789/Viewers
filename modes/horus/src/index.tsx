@@ -1,5 +1,4 @@
 import { id } from './id.js';
-import { ToolbarService } from '@ohif/core';
 import i18n from 'i18next';
 import {
   initToolGroups,
@@ -14,8 +13,6 @@ import {
   mode as basicMode,
   modeInstance as basicModeInstance,
 } from '@ohif/mode-basic';
-
-const { TOOLBAR_SECTIONS } = ToolbarService;
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -41,30 +38,10 @@ export const horusRoute = {
   layoutInstance: horusLayout,
 };
 
-// Language toggle toolbar button definition
-const languageToggleButton = {
-  id: 'LanguageToggle',
-  uiType: 'ohif.toolButton',
-  props: {
-    icon: 'tool-more-menu',
-    label: 'ES',
-    tooltip: 'Cambiar idioma',
-    commands: 'toggleLanguage',
-    evaluate: 'evaluate.horus.languageToggle',
-  },
-};
-
-// Extend toolbarButtons with language toggle
-const horusToolbarButtons = [...toolbarButtons, languageToggleButton];
-
-// Extend toolbarSections with LanguageToggle in primary toolbar (right end)
-const horusToolbarSections = {
-  ...basicToolbarSections,
-  [TOOLBAR_SECTIONS.primary]: [
-    ...basicToolbarSections[TOOLBAR_SECTIONS.primary],
-    'LanguageToggle',
-  ],
-};
+// Toolbar: use basic buttons and sections as-is.
+// Language toggle has moved from the toolbar to the header (globe icon next to gear).
+const horusToolbarButtons = [...toolbarButtons];
+const horusToolbarSections = { ...basicToolbarSections };
 
 // Override onModeEnter to register language toggle command and set Spanish default.
 //
