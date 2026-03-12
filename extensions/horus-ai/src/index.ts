@@ -3,6 +3,8 @@ import i18n from 'i18next';
 import getPanelModule from './getPanelModule';
 import getCommandsModule from './getCommandsModule';
 import getCustomizationModule from './getCustomizationModule';
+import ToolbarDivider from './components/ToolbarDivider';
+import ToolbarOverflowChevron from './components/ToolbarOverflowChevron';
 
 /**
  * Horus AI Analysis Extension
@@ -41,6 +43,16 @@ const horusAiExtension = {
                 : i18n.t('Horus:Switch to Spanish'),
           };
         },
+      },
+      // Custom uiType for toolbar group dividers (thin muted gold vertical line)
+      {
+        name: 'ohif.toolbarDivider',
+        defaultComponent: ToolbarDivider,
+      },
+      // Custom uiType for toolbar overflow chevron (>> button for narrow screens)
+      {
+        name: 'ohif.toolbarOverflowChevron',
+        defaultComponent: ToolbarOverflowChevron,
       },
     ];
   },

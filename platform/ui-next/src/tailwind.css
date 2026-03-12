@@ -269,3 +269,17 @@ input[type='number'] {
   user-select: none;
   opacity: 0.5;
 }
+
+/* Horus: Gold underline for active toolbar button instead of OHIF's default
+   solid highlight background. Uses border-bottom on the active span wrapper.
+   The data-active attribute is set by OHIF's ToolButton component. */
+[data-active="true"] > button {
+  background: transparent !important;
+  color: hsl(43, 76%, 52%) !important;
+  border-bottom: 2px solid hsl(43, 74%, 49%);
+  border-radius: 0 !important;
+}
+[data-active="true"] > button:hover {
+  background: hsl(0, 0%, 15%) !important;
+  color: hsl(43, 76%, 52%) !important;
+}

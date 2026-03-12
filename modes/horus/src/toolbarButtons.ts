@@ -1,0 +1,640 @@
+/**
+ * Horus Toolbar Button Definitions
+ *
+ * Flat toolbar layout with all tools visible as individual icons.
+ * Every tooltip includes the keyboard shortcut hint using Horus i18n namespace.
+ * Organized into 6 groups separated by ToolbarDivider buttons.
+ *
+ * Groups:
+ *   1. Navigation: Pointer, Window Level, Stack Scroll, Pan, Zoom
+ *   2. Measurements: Length, Angle, Cobb Angle, Bidirectional, Calibration
+ *   3. Annotations: Arrow, Ellipse, Rectangle, Circle, Freehand ROI, Spline ROI
+ *   4. Viewport: Rotate, Flip, Invert, Magnify, Reset, Probe
+ *   5. Layout & Display: Grid, Crosshairs, Cine, Reference Lines, Overlay, Sync
+ *   6. 3D + Export: Capture (MPR/VR/MIP added in Plan 03)
+ */
+
+import type { Button } from '@ohif/core/types';
+import { EVENTS } from '@cornerstonejs/core';
+import { ViewportGridService } from '@ohif/core';
+import i18n from 'i18next';
+
+// Shared command config for tools that use setToolActiveToolbar
+const setToolActiveToolbar = {
+  commandName: 'setToolActiveToolbar',
+  commandOptions: {
+    toolGroupIds: ['default', 'mpr', 'SRToolGroup', 'volume3d'],
+  },
+};
+
+const callbacks = (toolName: string) => [
+  {
+    commandName: 'setViewportForToolConfiguration',
+    commandOptions: { toolName },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Divider definitions (5 dividers between 6 groups)
+// --------------------------------------------------------------------------
+const dividers: Button[] = [
+  { id: 'ToolbarDivider1', uiType: 'ohif.toolbarDivider', props: {} },
+  { id: 'ToolbarDivider2', uiType: 'ohif.toolbarDivider', props: {} },
+  { id: 'ToolbarDivider3', uiType: 'ohif.toolbarDivider', props: {} },
+  { id: 'ToolbarDivider4', uiType: 'ohif.toolbarDivider', props: {} },
+  { id: 'ToolbarDivider5', uiType: 'ohif.toolbarDivider', props: {} },
+];
+
+// --------------------------------------------------------------------------
+// Section button containers (required for viewport action menus)
+// --------------------------------------------------------------------------
+const sectionButtons: Button[] = [
+  {
+    id: 'MeasurementTools',
+    uiType: 'ohif.toolButtonList',
+    props: { buttonSection: true },
+  },
+  {
+    id: 'MoreTools',
+    uiType: 'ohif.toolButtonList',
+    props: { buttonSection: true },
+  },
+  {
+    id: 'AdvancedRenderingControls',
+    uiType: 'ohif.advancedRenderingControls',
+    props: { buttonSection: true },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Viewport action menu components (not in toolbar but needed as button defs)
+// --------------------------------------------------------------------------
+const viewportActionButtons: Button[] = [
+  {
+    id: 'modalityLoadBadge',
+    uiType: 'ohif.modalityLoadBadge',
+    props: {
+      icon: 'Status',
+      label: i18n.t('Buttons:Status'),
+      tooltip: i18n.t('Buttons:Status'),
+      evaluate: { name: 'evaluate.modalityLoadBadge', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'navigationComponent',
+    uiType: 'ohif.navigationComponent',
+    props: {
+      icon: 'Navigation',
+      label: i18n.t('Buttons:Navigation'),
+      tooltip: i18n.t('Buttons:Navigate between segments/measurements and manage their visibility'),
+      evaluate: { name: 'evaluate.navigationComponent', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'trackingStatus',
+    uiType: 'ohif.trackingStatus',
+    props: {
+      icon: 'TrackingStatus',
+      label: i18n.t('Buttons:Tracking Status'),
+      tooltip: i18n.t('Buttons:View and manage tracking status of measurements and annotations'),
+      evaluate: { name: 'evaluate.trackingStatus', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'dataOverlayMenu',
+    uiType: 'ohif.dataOverlayMenu',
+    props: {
+      icon: 'ViewportViews',
+      label: i18n.t('Buttons:Data Overlay'),
+      tooltip: i18n.t('Buttons:Configure data overlay options and manage foreground/background display sets'),
+      evaluate: 'evaluate.dataOverlayMenu',
+    },
+  },
+  {
+    id: 'orientationMenu',
+    uiType: 'ohif.orientationMenu',
+    props: {
+      icon: 'OrientationSwitch',
+      label: i18n.t('Buttons:Orientation'),
+      tooltip: i18n.t('Buttons:Change viewport orientation between axial, sagittal, coronal and reformat planes'),
+      evaluate: { name: 'evaluate.orientationMenu' },
+    },
+  },
+  {
+    id: 'windowLevelMenuEmbedded',
+    uiType: 'ohif.windowLevelMenuEmbedded',
+    props: {
+      icon: 'WindowLevel',
+      label: i18n.t('Buttons:Window Level'),
+      tooltip: i18n.t('Buttons:Adjust window/level presets and customize image contrast settings'),
+      evaluate: { name: 'evaluate.windowLevelMenuEmbedded', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'windowLevelMenu',
+    uiType: 'ohif.windowLevelMenu',
+    props: {
+      icon: 'WindowLevel',
+      label: i18n.t('Buttons:Window Level'),
+      tooltip: i18n.t('Buttons:Adjust window/level presets and customize image contrast settings'),
+      evaluate: { name: 'evaluate.windowLevelMenu' },
+    },
+  },
+  {
+    id: 'voiManualControlMenu',
+    uiType: 'ohif.voiManualControlMenu',
+    props: {
+      icon: 'WindowLevelAdvanced',
+      label: i18n.t('Buttons:Advanced Window Level'),
+      tooltip: i18n.t('Buttons:Advanced window/level settings with manual controls and presets'),
+      evaluate: 'evaluate.voiManualControlMenu',
+    },
+  },
+  {
+    id: 'thresholdMenu',
+    uiType: 'ohif.thresholdMenu',
+    props: {
+      icon: 'Threshold',
+      label: i18n.t('Buttons:Threshold'),
+      tooltip: i18n.t('Buttons:Image threshold settings'),
+      evaluate: { name: 'evaluate.thresholdMenu', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'opacityMenu',
+    uiType: 'ohif.opacityMenu',
+    props: {
+      icon: 'Opacity',
+      label: i18n.t('Buttons:Opacity'),
+      tooltip: i18n.t('Buttons:Image opacity settings'),
+      evaluate: { name: 'evaluate.opacityMenu', hideWhenDisabled: true },
+    },
+  },
+  {
+    id: 'Colorbar',
+    uiType: 'ohif.colorbar',
+    props: {
+      type: 'tool',
+      label: i18n.t('Buttons:Colorbar'),
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 1: Navigation tools
+// --------------------------------------------------------------------------
+const navigationTools: Button[] = [
+  // Pointer -- the default "no active tool" state. Escape returns here.
+  // Uses cancelMeasurement to deselect any active measurement tool.
+  {
+    id: 'Pointer',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-move',
+      label: i18n.t('Horus:Pointer (Esc)'),
+      tooltip: i18n.t('Horus:Pointer (Esc)'),
+      commands: 'cancelMeasurement',
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'WindowLevel',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-window-level',
+      label: i18n.t('Horus:Window Level (W)'),
+      tooltip: i18n.t('Horus:Window Level (W)'),
+      commands: setToolActiveToolbar,
+      evaluate: [
+        'evaluate.cornerstoneTool',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['wholeSlide'] },
+      ],
+    },
+  },
+  {
+    id: 'StackScroll',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-stack-scroll',
+      label: i18n.t('Horus:Stack Scroll (B)'),
+      tooltip: i18n.t('Horus:Stack Scroll (B)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'Pan',
+    uiType: 'ohif.toolButton',
+    props: {
+      type: 'tool',
+      icon: 'tool-move',
+      label: i18n.t('Horus:Pan (M)'),
+      tooltip: i18n.t('Horus:Pan (M)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'Zoom',
+    uiType: 'ohif.toolButton',
+    props: {
+      type: 'tool',
+      icon: 'tool-zoom',
+      label: i18n.t('Horus:Zoom (Z)'),
+      tooltip: i18n.t('Horus:Zoom (Z)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 2: Measurement tools
+// --------------------------------------------------------------------------
+const measurementTools: Button[] = [
+  {
+    id: 'Length',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-length',
+      label: i18n.t('Horus:Length (L)'),
+      tooltip: i18n.t('Horus:Length (L)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'Angle',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-angle',
+      label: i18n.t('Horus:Angle (A)'),
+      tooltip: i18n.t('Horus:Angle (A)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'CobbAngle',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-tool-cobb-angle',
+      label: i18n.t('Horus:Cobb Angle (C)'),
+      tooltip: i18n.t('Horus:Cobb Angle (C)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'Bidirectional',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-bidirectional',
+      label: i18n.t('Horus:Bidirectional (D)'),
+      tooltip: i18n.t('Horus:Bidirectional (D)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'CalibrationLine',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-calibration',
+      label: i18n.t('Horus:Calibration'),
+      tooltip: i18n.t('Horus:Calibration'),
+      commands: setToolActiveToolbar,
+      evaluate: [
+        'evaluate.cornerstoneTool',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 3: Annotation tools
+// --------------------------------------------------------------------------
+const annotationTools: Button[] = [
+  {
+    id: 'ArrowAnnotate',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-annotate',
+      label: i18n.t('Horus:Arrow (Y)'),
+      tooltip: i18n.t('Horus:Arrow (Y)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'EllipticalROI',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-ellipse',
+      label: i18n.t('Horus:Ellipse (E)'),
+      tooltip: i18n.t('Horus:Ellipse (E)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'RectangleROI',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-rectangle',
+      label: i18n.t('Horus:Rectangle'),
+      tooltip: i18n.t('Horus:Rectangle'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'CircleROI',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-circle',
+      label: i18n.t('Horus:Circle'),
+      tooltip: i18n.t('Horus:Circle'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'PlanarFreehandROI',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-tool-freehand-roi',
+      label: i18n.t('Horus:Freehand ROI (G)'),
+      tooltip: i18n.t('Horus:Freehand ROI (G)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'SplineROI',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-tool-spline-roi',
+      label: i18n.t('Horus:Spline ROI (O)'),
+      tooltip: i18n.t('Horus:Spline ROI (O)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 4: Viewport manipulation tools
+// --------------------------------------------------------------------------
+const viewportTools: Button[] = [
+  {
+    id: 'rotate-right',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-rotate-right',
+      label: i18n.t('Horus:Rotate Right (R)'),
+      tooltip: i18n.t('Horus:Rotate Right (R)'),
+      commands: 'rotateViewportCW',
+      evaluate: [
+        'evaluate.action',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+  {
+    id: 'flipHorizontal',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-flip-horizontal',
+      label: i18n.t('Horus:Flip Horizontal'),
+      tooltip: i18n.t('Horus:Flip Horizontal'),
+      commands: 'flipViewportHorizontal',
+      evaluate: [
+        'evaluate.viewportProperties.toggle',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video', 'volume3d'] },
+      ],
+    },
+  },
+  {
+    id: 'invert',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-invert',
+      label: i18n.t('Horus:Invert (F11)'),
+      tooltip: i18n.t('Horus:Invert (F11)'),
+      commands: 'invertViewport',
+      evaluate: [
+        'evaluate.viewportProperties.toggle',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+  {
+    id: 'Magnify',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-magnify',
+      label: i18n.t('Horus:Magnify'),
+      tooltip: i18n.t('Horus:Magnify'),
+      commands: setToolActiveToolbar,
+      evaluate: [
+        'evaluate.cornerstoneTool',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+  {
+    id: 'Reset',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-reset',
+      label: i18n.t('Horus:Reset (Space)'),
+      tooltip: i18n.t('Horus:Reset (Space)'),
+      commands: 'resetViewport',
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'Probe',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-probe',
+      label: i18n.t('Horus:Probe'),
+      tooltip: i18n.t('Horus:Probe'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 5: Layout & Display tools
+// --------------------------------------------------------------------------
+const layoutDisplayTools: Button[] = [
+  {
+    id: 'Layout',
+    uiType: 'ohif.layoutSelector',
+    props: {
+      rows: 3,
+      columns: 4,
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'Crosshairs',
+    uiType: 'ohif.toolButton',
+    props: {
+      type: 'tool',
+      icon: 'tool-crosshair',
+      label: i18n.t('Horus:Crosshairs (K)'),
+      tooltip: i18n.t('Horus:Crosshairs (K)'),
+      commands: {
+        commandName: 'setToolActiveToolbar',
+        commandOptions: { toolGroupIds: ['mpr'] },
+      },
+      evaluate: {
+        name: 'evaluate.cornerstoneTool',
+        disabledText: i18n.t('Buttons:Select an MPR viewport to enable this tool'),
+      },
+    },
+  },
+  {
+    id: 'Cine',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-cine',
+      label: i18n.t('Horus:Cine (Space)'),
+      tooltip: i18n.t('Horus:Cine (Space)'),
+      commands: 'toggleCine',
+      evaluate: [
+        'evaluate.cine',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['volume3d'] },
+      ],
+    },
+  },
+  {
+    id: 'ReferenceLines',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-referenceLines',
+      label: i18n.t('Horus:Reference Lines (N)'),
+      tooltip: i18n.t('Horus:Reference Lines (N)'),
+      commands: 'toggleEnabledDisabledToolbar',
+      listeners: {
+        [ViewportGridService.EVENTS.ACTIVE_VIEWPORT_ID_CHANGED]: callbacks('ReferenceLines'),
+        [ViewportGridService.EVENTS.VIEWPORTS_READY]: callbacks('ReferenceLines'),
+      },
+      evaluate: [
+        'evaluate.cornerstoneTool.toggle',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+  {
+    id: 'ImageOverlayViewer',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'toggle-dicom-overlay',
+      label: i18n.t('Horus:Image Overlay (F12)'),
+      tooltip: i18n.t('Horus:Image Overlay (F12)'),
+      commands: 'toggleEnabledDisabledToolbar',
+      evaluate: [
+        'evaluate.cornerstoneTool.toggle',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video'] },
+      ],
+    },
+  },
+  {
+    id: 'ImageSliceSync',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'link',
+      label: i18n.t('Horus:Stack Sync (F5)'),
+      tooltip: i18n.t('Horus:Stack Sync (F5)'),
+      commands: {
+        commandName: 'toggleSynchronizer',
+        commandOptions: { type: 'imageSlice' },
+      },
+      listeners: {
+        [EVENTS.VIEWPORT_NEW_IMAGE_SET]: {
+          commandName: 'toggleImageSliceSync',
+          commandOptions: { toggledState: true },
+        },
+      },
+      evaluate: [
+        'evaluate.cornerstone.synchronizer',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video', 'volume3d'] },
+      ],
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Group 6: 3D + Export tools (MPR/VR/MIP added in Plan 03)
+// --------------------------------------------------------------------------
+const exportTools: Button[] = [
+  {
+    id: 'Capture',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-capture',
+      label: i18n.t('Horus:Capture (Ctrl+E)'),
+      tooltip: i18n.t('Horus:Capture (Ctrl+E)'),
+      commands: 'showDownloadViewportModal',
+      evaluate: [
+        'evaluate.action',
+        { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video', 'wholeSlide'] },
+      ],
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// 3D tools (kept for compatibility; TrackballRotate needed for volume3d group)
+// --------------------------------------------------------------------------
+const threeD: Button[] = [
+  {
+    id: 'TrackballRotate',
+    uiType: 'ohif.toolButton',
+    props: {
+      type: 'tool',
+      icon: 'tool-3d-rotate',
+      label: i18n.t('Buttons:3D Rotate'),
+      tooltip: i18n.t('Buttons:3D Rotate'),
+      commands: setToolActiveToolbar,
+      evaluate: {
+        name: 'evaluate.cornerstoneTool',
+        disabledText: i18n.t('Buttons:Select a 3D viewport to enable this tool'),
+      },
+    },
+  },
+];
+
+// --------------------------------------------------------------------------
+// Combined export
+// --------------------------------------------------------------------------
+const horusToolbarButtons: Button[] = [
+  // Section containers (needed for viewport action menus)
+  ...sectionButtons,
+  // Viewport action menu buttons
+  ...viewportActionButtons,
+  // Dividers
+  ...dividers,
+  // Group 1: Navigation
+  ...navigationTools,
+  // Group 2: Measurements
+  ...measurementTools,
+  // Group 3: Annotations
+  ...annotationTools,
+  // Group 4: Viewport
+  ...viewportTools,
+  // Group 5: Layout & Display
+  ...layoutDisplayTools,
+  // Group 6: 3D + Export
+  ...exportTools,
+  // Extra tools (3D rotate, etc.)
+  ...threeD,
+];
+
+export default horusToolbarButtons;
