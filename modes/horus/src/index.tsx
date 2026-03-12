@@ -3,8 +3,6 @@ import i18n from 'i18next';
 import { ToolbarService } from '@ohif/core';
 import {
   initToolGroups,
-  toolbarButtons,
-  toolbarSections as basicToolbarSections,
   onModeEnter as basicOnModeEnter,
   cornerstone,
   ohif,
@@ -14,6 +12,7 @@ import {
   mode as basicMode,
   modeInstance as basicModeInstance,
 } from '@ohif/mode-basic';
+import horusToolbarButtons from './toolbarButtons';
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -39,17 +38,42 @@ export const horusRoute = {
   layoutInstance: horusLayout,
 };
 
-// Toolbar: use basic buttons and sections, with Reset promoted to the primary row
-// so radiologists can one-click reset viewport without opening the MoreTools dropdown.
+// Flat toolbar layout: ALL tools visible as individual icons in a single row.
+// 6 groups separated by ToolbarDivider components (thin muted gold vertical lines).
+// No dropdown menus (MeasurementTools/MoreTools sections removed from primary).
 // Language toggle has moved from the toolbar to the header (globe icon next to gear).
 const { TOOLBAR_SECTIONS } = ToolbarService;
-const horusToolbarButtons = [...toolbarButtons];
 const horusToolbarSections = {
-  ...basicToolbarSections,
   [TOOLBAR_SECTIONS.primary]: [
-    ...basicToolbarSections[TOOLBAR_SECTIONS.primary],
-    'Reset',
+    // Group 1: Navigation (pointer first per CONTEXT.md)
+    'Pointer', 'WindowLevel', 'StackScroll', 'Pan', 'Zoom',
+    'ToolbarDivider1',
+    // Group 2: Measurements
+    'Length', 'Angle', 'CobbAngle', 'Bidirectional', 'CalibrationLine',
+    'ToolbarDivider2',
+    // Group 3: Annotations
+    'ArrowAnnotate', 'EllipticalROI', 'RectangleROI',
+    'CircleROI', 'PlanarFreehandROI', 'SplineROI',
+    'ToolbarDivider3',
+    // Group 4: Viewport
+    'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Reset', 'Probe',
+    'ToolbarDivider4',
+    // Group 5: Layout & Display
+    'Layout', 'Crosshairs', 'Cine', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
+    'ToolbarDivider5',
+    // Group 6: 3D + Export (MPR/VR/MIP buttons added in Plan 03)
+    'Capture',
   ],
+  // Viewport action menus (keep from basic mode)
+  [TOOLBAR_SECTIONS.viewportActionMenu.topLeft]: ['orientationMenu', 'dataOverlayMenu'],
+  [TOOLBAR_SECTIONS.viewportActionMenu.bottomMiddle]: ['AdvancedRenderingControls'],
+  AdvancedRenderingControls: [
+    'windowLevelMenuEmbedded', 'voiManualControlMenu', 'Colorbar', 'opacityMenu', 'thresholdMenu',
+  ],
+  [TOOLBAR_SECTIONS.viewportActionMenu.topRight]: [
+    'modalityLoadBadge', 'trackingStatus', 'navigationComponent',
+  ],
+  [TOOLBAR_SECTIONS.viewportActionMenu.bottomLeft]: ['windowLevelMenu'],
 };
 
 // Override onModeEnter to register language toggle command and set Spanish default.
@@ -188,4 +212,5 @@ const mode = {
 };
 
 export default mode;
-export { initToolGroups, horusToolbarButtons as toolbarButtons };
+export { initToolGroups };
+export { default as toolbarButtons } from './toolbarButtons';
