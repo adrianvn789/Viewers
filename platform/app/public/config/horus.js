@@ -15,11 +15,10 @@ window.config = {
     createLogoComponentFn: function(React) {
       return React.createElement('a', {
         href: '/',
-        style: { display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' },
-      }, [
-        // Eye of Horus SVG -- monochrome gold, medical-clean style
+        style: { display: 'flex', alignItems: 'center', textDecoration: 'none' },
+      },
+        // Eye of Horus SVG -- monochrome gold, medical-clean style (logo only, no text)
         React.createElement('svg', {
-          key: 'icon',
           width: '28',
           height: '28',
           viewBox: '0 0 64 64',
@@ -71,19 +70,8 @@ window.config = {
             strokeLinecap: 'round',
             fill: 'none',
           }),
-        ]),
-        // "HORUS MEDICAL" text
-        React.createElement('span', {
-          key: 'text',
-          style: {
-            fontFamily: 'Montserrat, sans-serif',
-            fontSize: '15px',
-            fontWeight: '600',
-            letterSpacing: '0.08em',
-            color: '#E8E8E8',
-          },
-        }, 'HORUS MEDICAL'),
-      ]);
+        ])
+      );
     },
   },
   extensions: [],
