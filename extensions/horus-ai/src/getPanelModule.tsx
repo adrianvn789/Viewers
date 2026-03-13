@@ -2,6 +2,7 @@ import React from 'react';
 import { Types } from '@ohif/core';
 import i18n from 'i18next';
 import AiStatusPanel from './panels/AiStatusPanel';
+import ShortcutOverlay from './components/ShortcutOverlay';
 
 /**
  * OHIF Panel Module for the horus-ai extension.
@@ -23,11 +24,17 @@ function getPanelModule({
       iconLabel: 'AI',
       label: i18n.t('Horus:AI Analysis'),
       component: props => (
-        <AiStatusPanel
-          {...props}
-          servicesManager={servicesManager}
-          commandsManager={commandsManager}
-        />
+        <>
+          <AiStatusPanel
+            {...props}
+            servicesManager={servicesManager}
+            commandsManager={commandsManager}
+          />
+          {/* ShortcutOverlay renders via portal to document.body.
+              Mounted here so it's always available while viewer is active.
+              Visibility controlled by horus:showShortcutOverlay event (? key). */}
+          <ShortcutOverlay />
+        </>
       ),
     },
   ];
