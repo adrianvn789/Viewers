@@ -1,24 +1,44 @@
 import { id } from './id.js';
 import i18n from 'i18next';
+import { addTool } from '@cornerstonejs/tools';
 import getPanelModule from './getPanelModule';
 import getCommandsModule from './getCommandsModule';
 import getCustomizationModule from './getCustomizationModule';
 import ToolbarDivider from './components/ToolbarDivider';
 import ToolbarOverflowChevron from './components/ToolbarOverflowChevron';
+import { TextAnnotationTool, SpineLabelTool } from './tools';
 
 /**
  * Horus AI Analysis Extension
  *
  * Provides:
+ *   - preRegistration: Registers custom Cornerstone tools (TextAnnotation, SpineLabel)
+ *     with cornerstoneTools.addTool() so they are available to tool groups.
  *   - getToolbarModule: Registers the evaluate.horus.languageToggle function
  *     so the toolbar can resolve it during button setup (before onModeEnter).
  *   - getPanelModule: AI status panel showing pipeline progress, modality,
  *     error handling, and retry capabilities. Panel ID: aiStatus.
- *   - getCommandsModule: Commands for retrying/triggering AI analysis.
+ *   - getCommandsModule: Commands for retrying/triggering AI analysis,
+ *     plus exportCineAsVideo for video recording.
  *   - getCustomizationModule: Study list AI status icon customization.
  */
 const horusAiExtension = {
   id,
+
+  /**
+   * Register custom Cornerstone tools before any mode enters.
+   * Runs after the cornerstone extension's preRegistration (which calls init()),
+   * because horus-ai is listed after cornerstone in pluginConfig.json.
+   */
+  preRegistration() {
+    try {
+      addTool(TextAnnotationTool);
+      addTool(SpineLabelTool);
+    } catch (e) {
+      // Tools may already be registered if hot-reloaded
+      console.warn('[horus-ai] Tool registration:', (e as Error).message);
+    }
+  },
 
   /**
    * Toolbar module -- registers evaluate functions used by Horus toolbar buttons.
