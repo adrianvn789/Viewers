@@ -72,6 +72,78 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
           console.error('[horus-ai] Failed to trigger on-demand analysis:', err);
         });
     },
+
+    /**
+     * Export the active viewport's cine loop as a video file.
+     *
+     * Uses canvas.captureStream() + MediaRecorder API to record the
+     * viewport canvas during cine playback. Records for the specified
+     * duration (default: 5 seconds) then triggers a download.
+     *
+     * @param options.duration - Recording duration in ms (default 5000)
+     */
+    exportCineAsVideo: ({ duration = 5000 }: { duration?: number } = {}) => {
+      try {
+        const { cornerstoneViewportService, viewportGridService } =
+          servicesManager.services;
+        const activeViewportId = viewportGridService.getActiveViewportId();
+
+        if (!activeViewportId) {
+          console.warn('[horus-ai] No active viewport for cine export');
+          return;
+        }
+
+        const viewport =
+          cornerstoneViewportService.getCornerstoneViewport(activeViewportId);
+        if (!viewport) {
+          return;
+        }
+
+        const canvas = viewport.canvas || viewport.getCanvas?.();
+        if (!canvas || !canvas.captureStream || !window.MediaRecorder) {
+          console.warn('[horus-ai] MediaRecorder or captureStream not supported');
+          return;
+        }
+
+        const stream = canvas.captureStream(30);
+        const mimeType = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+          .find(mt => MediaRecorder.isTypeSupported(mt)) || 'video/webm';
+
+        const chunks: Blob[] = [];
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5_000_000 });
+
+        recorder.ondataavailable = (e: BlobEvent) => {
+          if (e.data?.size > 0) {
+            chunks.push(e.data);
+          }
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `horus-cine-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        };
+
+        recorder.start(100);
+
+        // Auto-stop after duration
+        setTimeout(() => {
+          if (recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+        }, duration);
+
+        console.info('[horus-ai] Cine recording started, will stop after', duration, 'ms');
+      } catch (err) {
+        console.error('[horus-ai] Failed to export cine as video:', err);
+      }
+    },
   };
 
   const definitions = {
@@ -82,6 +154,11 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
     },
     triggerOnDemandAnalysis: {
       commandFn: actions.triggerOnDemandAnalysis,
+      storeContexts: [],
+      options: {},
+    },
+    exportCineAsVideo: {
+      commandFn: actions.exportCineAsVideo,
       storeContexts: [],
       options: {},
     },

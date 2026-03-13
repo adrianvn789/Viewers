@@ -8,10 +8,10 @@
  * Groups:
  *   1. Navigation: Pointer, Window Level, Stack Scroll, Pan, Zoom
  *   2. Measurements: Length, Angle, Cobb Angle, Bidirectional, Calibration
- *   3. Annotations: Arrow, Ellipse, Rectangle, Circle, Freehand ROI, Spline ROI
+ *   3. Annotations: Arrow, Text Annotation, Ellipse, Rectangle, Circle, Freehand ROI, Spline ROI, Spine Label
  *   4. Viewport: Rotate, Flip, Invert, Magnify, Reset, Probe
  *   5. Layout & Display: Grid, Crosshairs, Cine, Reference Lines, Overlay, Sync
- *   6. 3D + Export: Capture (MPR/VR/MIP added in Plan 03)
+ *   6. 3D + Export: MPR, Volume Rendering, MIP, Capture
  */
 
 import type { Button } from '@ohif/core/types';
@@ -328,6 +328,17 @@ const annotationTools: Button[] = [
     },
   },
   {
+    id: 'TextAnnotation',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-annotate',
+      label: i18n.t('Horus:Text Annotation (T)'),
+      tooltip: i18n.t('Horus:Text Annotation (T)'),
+      commands: setToolActiveToolbar,
+      evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
     id: 'EllipticalROI',
     uiType: 'ohif.toolButton',
     props: {
@@ -380,6 +391,20 @@ const annotationTools: Button[] = [
       tooltip: i18n.t('Horus:Spline ROI (O)'),
       commands: setToolActiveToolbar,
       evaluate: 'evaluate.cornerstoneTool',
+    },
+  },
+  {
+    id: 'SpineLabel',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tab-segmentation',
+      label: i18n.t('Horus:Spine Label'),
+      tooltip: i18n.t('Horus:Spine Label'),
+      commands: setToolActiveToolbar,
+      evaluate: [
+        'evaluate.cornerstoneTool',
+        { name: 'evaluate.modality.supported', supportedModalities: ['CT', 'MR'] },
+      ],
     },
   },
 ];
@@ -571,9 +596,72 @@ const layoutDisplayTools: Button[] = [
 ];
 
 // --------------------------------------------------------------------------
-// Group 6: 3D + Export tools (MPR/VR/MIP added in Plan 03)
+// Group 6: 3D + Export tools
 // --------------------------------------------------------------------------
-const exportTools: Button[] = [
+const threeDAndExportTools: Button[] = [
+  {
+    id: 'MPRLayout',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-mpr',
+      label: i18n.t('Horus:MPR'),
+      tooltip: i18n.t('Horus:MPR'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: {
+          protocolId: 'mprAnd3DVolumeViewport',
+          stageId: 'mpr3Stage',
+          stageIndex: 0,
+        },
+      },
+      evaluate: [
+        'evaluate.action',
+        { name: 'evaluate.modality.supported', supportedModalities: ['CT', 'MR'] },
+      ],
+    },
+  },
+  {
+    id: 'VolumeRendering',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-3d-rotate',
+      label: i18n.t('Horus:Volume Rendering (F3)'),
+      tooltip: i18n.t('Horus:Volume Rendering (F3)'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: {
+          protocolId: 'mprAnd3DVolumeViewport',
+          stageId: 'mpr3Stage',
+          stageIndex: 0,
+        },
+      },
+      evaluate: [
+        'evaluate.action',
+        { name: 'evaluate.modality.supported', supportedModalities: ['CT', 'MR'] },
+      ],
+    },
+  },
+  {
+    id: 'MIPView',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-mpr',
+      label: i18n.t('Horus:MIP'),
+      tooltip: i18n.t('Horus:MIP'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: {
+          protocolId: 'mprAnd3DVolumeViewport',
+          stageId: 'mpr3Stage',
+          stageIndex: 0,
+        },
+      },
+      evaluate: [
+        'evaluate.action',
+        { name: 'evaluate.modality.supported', supportedModalities: ['CT', 'MR'] },
+      ],
+    },
+  },
   {
     id: 'Capture',
     uiType: 'ohif.toolButton',
@@ -632,7 +720,7 @@ const horusToolbarButtons: Button[] = [
   // Group 5: Layout & Display
   ...layoutDisplayTools,
   // Group 6: 3D + Export
-  ...exportTools,
+  ...threeDAndExportTools,
   // Extra tools (3D rotate, etc.)
   ...threeD,
 ];

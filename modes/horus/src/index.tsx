@@ -54,8 +54,8 @@ const horusToolbarSections = {
     'Length', 'Angle', 'CobbAngle', 'Bidirectional', 'CalibrationLine',
     'ToolbarDivider2',
     // Group 3: Annotations
-    'ArrowAnnotate', 'EllipticalROI', 'RectangleROI',
-    'CircleROI', 'PlanarFreehandROI', 'SplineROI',
+    'ArrowAnnotate', 'TextAnnotation', 'EllipticalROI', 'RectangleROI',
+    'CircleROI', 'PlanarFreehandROI', 'SplineROI', 'SpineLabel',
     'ToolbarDivider3',
     // Group 4: Viewport
     'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Reset', 'Probe',
@@ -63,8 +63,8 @@ const horusToolbarSections = {
     // Group 5: Layout & Display
     'Layout', 'Crosshairs', 'Cine', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
     'ToolbarDivider5',
-    // Group 6: 3D + Export (MPR/VR/MIP buttons added in Plan 03)
-    'Capture',
+    // Group 6: 3D + Export
+    'MPRLayout', 'VolumeRendering', 'MIPView', 'Capture',
   ],
   // Viewport action menus (keep from basic mode)
   [TOOLBAR_SECTIONS.viewportActionMenu.topLeft]: ['orientationMenu', 'dataOverlayMenu'],
