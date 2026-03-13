@@ -1,17 +1,16 @@
 /**
  * Horus Toolbar Button Definitions
  *
- * Flat toolbar layout with all tools visible as individual icons.
+ * Grouped toolbar layout: 6 dropdown groups, each showing representative tool.
  * Every tooltip includes the keyboard shortcut hint using Horus i18n namespace.
- * Organized into 6 groups separated by ToolbarDivider buttons.
  *
- * Groups:
- *   1. Navigation: Pointer, Window Level, Stack Scroll, Pan, Zoom
- *   2. Measurements: Length, Angle, Cobb Angle, Bidirectional, Calibration
- *   3. Annotations: Arrow, Text Annotation, Ellipse, Rectangle, Circle, Freehand ROI, Spline ROI, Spine Label
- *   4. Viewport: Rotate, Flip, Invert, Magnify, Reset, Probe
- *   5. Layout & Display: Grid, Crosshairs, Cine, Reference Lines, Overlay, Sync
- *   6. 3D + Export: MPR, Volume Rendering, MIP, Capture
+ * Groups (as toolButtonList sections):
+ *   1. NavigationTools: Pointer, Window Level, Stack Scroll, Pan, Zoom
+ *   2. MeasurementTools: Length, Angle, Cobb Angle, Bidirectional, Calibration
+ *   3. AnnotationTools: Arrow, Text Annotation, Ellipse, Rectangle, Circle, Freehand ROI, Spline ROI, Spine Label
+ *   4. ViewportTools: Rotate, Flip, Invert, Magnify, Reset, Probe
+ *   5. LayoutDisplayTools: Grid, Crosshairs, Cine, Reference Lines, Overlay, Sync
+ *   6. ThreeDExportTools: MPR, Volume Rendering, MIP, Capture
  */
 
 import type { Button } from '@ohif/core/types';
@@ -35,30 +34,15 @@ const callbacks = (toolName: string) => [
 ];
 
 // --------------------------------------------------------------------------
-// Divider definitions (5 dividers between 6 groups)
-// --------------------------------------------------------------------------
-const dividers: Button[] = [
-  { id: 'ToolbarDivider1', uiType: 'ohif.toolbarDivider', props: {} },
-  { id: 'ToolbarDivider2', uiType: 'ohif.toolbarDivider', props: {} },
-  { id: 'ToolbarDivider3', uiType: 'ohif.toolbarDivider', props: {} },
-  { id: 'ToolbarDivider4', uiType: 'ohif.toolbarDivider', props: {} },
-  { id: 'ToolbarDivider5', uiType: 'ohif.toolbarDivider', props: {} },
-];
-
-// --------------------------------------------------------------------------
-// Section button containers (required for viewport action menus)
+// Section button containers (6 toolbar dropdown groups + AdvancedRenderingControls)
 // --------------------------------------------------------------------------
 const sectionButtons: Button[] = [
-  {
-    id: 'MeasurementTools',
-    uiType: 'ohif.toolButtonList',
-    props: { buttonSection: true },
-  },
-  {
-    id: 'MoreTools',
-    uiType: 'ohif.toolButtonList',
-    props: { buttonSection: true },
-  },
+  { id: 'NavigationTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+  { id: 'MeasurementTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+  { id: 'AnnotationTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+  { id: 'ViewportTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+  { id: 'LayoutDisplayTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+  { id: 'ThreeDExportTools', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
   {
     id: 'AdvancedRenderingControls',
     uiType: 'ohif.advancedRenderingControls',
@@ -703,12 +687,10 @@ const threeD: Button[] = [
 // Combined export
 // --------------------------------------------------------------------------
 const horusToolbarButtons: Button[] = [
-  // Section containers (needed for viewport action menus)
+  // Section containers (6 toolbar dropdown groups + AdvancedRenderingControls)
   ...sectionButtons,
   // Viewport action menu buttons
   ...viewportActionButtons,
-  // Dividers
-  ...dividers,
   // Group 1: Navigation
   ...navigationTools,
   // Group 2: Measurements

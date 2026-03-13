@@ -40,33 +40,53 @@ export const horusRoute = {
   layoutInstance: horusLayout,
 };
 
-// Flat toolbar layout: ALL tools visible as individual icons in a single row.
-// 6 groups separated by ToolbarDivider components (thin muted gold vertical lines).
-// No dropdown menus (MeasurementTools/MoreTools sections removed from primary).
+// Grouped toolbar layout: 6 dropdown groups, each showing representative tool.
+// First tool in each subsection becomes the visible "primary" button; the rest
+// appear in the dropdown when the chevron is clicked.
 // Language toggle has moved from the toolbar to the header (globe icon next to gear).
 const { TOOLBAR_SECTIONS } = ToolbarService;
 const horusToolbarSections = {
   [TOOLBAR_SECTIONS.primary]: [
-    // Group 1: Navigation (pointer first per CONTEXT.md)
+    'NavigationTools',
+    'MeasurementTools',
+    'AnnotationTools',
+    'ViewportTools',
+    'LayoutDisplayTools',
+    'ThreeDExportTools',
+  ],
+
+  // Group 1: Navigation -- Pointer is the representative (default state)
+  NavigationTools: [
     'Pointer', 'WindowLevel', 'StackScroll', 'Pan', 'Zoom',
-    'ToolbarDivider1',
-    // Group 2: Measurements
+  ],
+
+  // Group 2: Measurements -- Length is the representative (most common)
+  MeasurementTools: [
     'Length', 'Angle', 'CobbAngle', 'Bidirectional', 'CalibrationLine',
-    'ToolbarDivider2',
-    // Group 3: Annotations
+  ],
+
+  // Group 3: Annotations -- ArrowAnnotate is the representative
+  AnnotationTools: [
     'ArrowAnnotate', 'TextAnnotation', 'EllipticalROI', 'RectangleROI',
     'CircleROI', 'PlanarFreehandROI', 'SplineROI', 'SpineLabel',
-    'ToolbarDivider3',
-    // Group 4: Viewport
-    'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Reset', 'Probe',
-    'ToolbarDivider4',
-    // Group 5: Layout & Display
+  ],
+
+  // Group 4: Viewport -- Reset is the representative (most used)
+  ViewportTools: [
+    'Reset', 'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Probe',
+  ],
+
+  // Group 5: Layout & Display -- Layout (grid) is the representative
+  LayoutDisplayTools: [
     'Layout', 'Crosshairs', 'Cine', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
-    'ToolbarDivider5',
-    // Group 6: 3D + Export
+  ],
+
+  // Group 6: 3D + Export -- MPR is the representative
+  ThreeDExportTools: [
     'MPRLayout', 'VolumeRendering', 'MIPView', 'Capture',
   ],
-  // Viewport action menus (keep from basic mode)
+
+  // Viewport action menus (unchanged)
   [TOOLBAR_SECTIONS.viewportActionMenu.topLeft]: ['orientationMenu', 'dataOverlayMenu'],
   [TOOLBAR_SECTIONS.viewportActionMenu.bottomMiddle]: ['AdvancedRenderingControls'],
   AdvancedRenderingControls: [
