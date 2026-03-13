@@ -13,6 +13,8 @@ import {
   modeInstance as basicModeInstance,
 } from '@ohif/mode-basic';
 import horusToolbarButtons from './toolbarButtons';
+import { horusHotkeyBindings } from './hotkeyBindings';
+import horusInitToolGroups from './initToolGroups';
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -99,7 +101,37 @@ function horusOnModeEnter({
     segmentationService,
   });
 
-  const { toolbarService } = servicesManager.services;
+  const { toolbarService, customizationService, toolGroupService } =
+    servicesManager.services;
+
+  // ── RadiAnt-parity keyboard shortcuts ──────────────────────────────
+  // Override OHIF default hotkey bindings via CustomizationService.
+  // Mode.tsx reads 'ohif.hotkeyBindings' AFTER onModeEnter and applies
+  // them via hotkeysManager.setDefaultHotKeys(). By setting the
+  // customization here, our RadiAnt bindings take effect automatically.
+  customizationService.setCustomizations({
+    'ohif.hotkeyBindings': horusHotkeyBindings,
+  });
+
+  // ── RadiAnt-parity mouse bindings ──────────────────────────────────
+  // Re-create tool groups with swapped mouse bindings:
+  //   right-click = Window/Level (not Zoom)
+  //   middle-click = Pan (unchanged)
+  //   scroll = stack scroll
+  // basicOnModeEnter already called initToolGroups, but we override
+  // all groups here for consistent RadiAnt behavior.
+  horusInitToolGroups(extensionManager, toolGroupService, commandsManager);
+
+  // ── Register Horus-specific commands ───────────────────────────────
+  // showShortcutOverlay: triggered by ? key (implementation in Task 2)
+  if (!commandsManager.getCommand('showShortcutOverlay', 'DEFAULT')) {
+    commandsManager.registerCommand('DEFAULT', 'showShortcutOverlay', {
+      commandFn: () => {
+        // Dispatches a custom DOM event; ShortcutOverlay listens for it.
+        window.dispatchEvent(new CustomEvent('horus:showShortcutOverlay'));
+      },
+    });
+  }
 
   // Set Spanish as default language on first visit.
   //
@@ -213,4 +245,6 @@ const mode = {
 
 export default mode;
 export { initToolGroups };
+export { horusInitToolGroups };
+export { horusHotkeyBindings };
 export { default as toolbarButtons } from './toolbarButtons';
