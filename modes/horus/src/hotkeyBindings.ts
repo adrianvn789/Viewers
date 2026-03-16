@@ -154,7 +154,8 @@ const horusHotkeyBindings = [
 
   // ── System ───────────────────────────────────────────────────────
   {
-    commandName: 'cancelMeasurement',
+    commandName: 'setToolActiveToolbar',
+    commandOptions: { toolName: 'WindowLevel' },
     label: 'Cancel / Deselect',
     keys: ['esc'],
   },

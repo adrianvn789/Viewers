@@ -169,7 +169,7 @@ const viewportActionButtons: Button[] = [
 // --------------------------------------------------------------------------
 const navigationTools: Button[] = [
   // Pointer -- the default "no active tool" state. Escape returns here.
-  // Uses cancelMeasurement to deselect any active measurement tool.
+  // Switches primary mouse button to WindowLevel (the neutral default tool).
   {
     id: 'Pointer',
     uiType: 'ohif.toolButton',
@@ -177,7 +177,10 @@ const navigationTools: Button[] = [
       icon: 'tool-move',
       label: i18n.t('Horus:Pointer (Esc)'),
       tooltip: i18n.t('Horus:Pointer (Esc)'),
-      commands: 'cancelMeasurement',
+      commands: {
+        commandName: 'setToolActiveToolbar',
+        commandOptions: { toolName: 'WindowLevel' },
+      },
       evaluate: 'evaluate.action',
     },
   },
