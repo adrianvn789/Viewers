@@ -614,8 +614,8 @@ const threeDAndExportTools: Button[] = [
       commands: {
         commandName: 'setHangingProtocol',
         commandOptions: {
-          protocolId: 'mprAnd3DVolumeViewport',
-          stageId: 'mpr3Stage',
+          protocolId: 'only3D',
+          stageId: 'only3DStage',
           stageIndex: 0,
         },
       },
@@ -629,14 +629,14 @@ const threeDAndExportTools: Button[] = [
     id: 'MIPView',
     uiType: 'ohif.toolButton',
     props: {
-      icon: 'icon-mpr',
+      icon: 'CT-MIP',
       label: i18n.t('Horus:MIP'),
       tooltip: i18n.t('Horus:MIP'),
       commands: {
         commandName: 'setHangingProtocol',
         commandOptions: {
-          protocolId: 'mprAnd3DVolumeViewport',
-          stageId: 'mpr3Stage',
+          protocolId: 'main3D',
+          stageId: 'main3DStage',
           stageIndex: 0,
         },
       },
