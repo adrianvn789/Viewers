@@ -1,5 +1,7 @@
 import { id } from './id.js';
 import i18n from 'i18next';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
 import { addTool } from '@cornerstonejs/tools';
 import getPanelModule from './getPanelModule';
 import getCommandsModule from './getCommandsModule';
@@ -7,6 +9,7 @@ import getCustomizationModule from './getCustomizationModule';
 import ToolbarDivider from './components/ToolbarDivider';
 import ToolbarOverflowChevron from './components/ToolbarOverflowChevron';
 import { TextAnnotationTool, SpineLabelTool } from './tools';
+import ShortcutOverlay from './components/ShortcutOverlay';
 
 /**
  * Horus AI Analysis Extension
@@ -37,6 +40,18 @@ const horusAiExtension = {
     } catch (e) {
       // Tools may already be registered if hot-reloaded
       console.warn('[horus-ai] Tool registration:', (e as Error).message);
+    }
+
+    // Mount ShortcutOverlay globally -- it renders via portal to document.body
+    // and listens for horus:showShortcutOverlay CustomEvent (? key).
+    // Must be mounted outside any OHIF panel to ensure it's always available
+    // regardless of panel open/closed state.
+    if (!document.getElementById('horus-shortcut-overlay-root')) {
+      const container = document.createElement('div');
+      container.id = 'horus-shortcut-overlay-root';
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      root.render(React.createElement(ShortcutOverlay));
     }
   },
 
