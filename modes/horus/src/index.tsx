@@ -15,6 +15,7 @@ import {
 import horusToolbarButtons from './toolbarButtons';
 import { horusHotkeyBindings } from './hotkeyBindings';
 import horusInitToolGroups from './initToolGroups';
+import { registerSeriesContextMenu } from './seriesContextMenu';
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -76,9 +77,10 @@ const horusToolbarSections = {
     'Reset', 'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Probe',
   ],
 
-  // Group 5: Layout & Display -- Layout (grid) is the representative
+  // Group 5: Layout & Display -- Cine is the representative (Layout is a special
+  // component without icon; Crosshairs only works in MPR viewports)
   LayoutDisplayTools: [
-    'Layout', 'Crosshairs', 'Cine', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
+    'Cine', 'Layout', 'Crosshairs', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
   ],
 
   // Group 6: 3D + Export -- MPR is the representative
@@ -166,6 +168,14 @@ function horusOnModeEnter({
     localStorage.setItem('i18nextLng', 'es');
   }
 
+  // ── Series context menu (right-click on viewport) ──────────────
+  // Registers contextmenu event listeners on viewport elements.
+  // Returns a cleanup function stored on the mode instance for onModeExit.
+  (this as any)._cleanupSeriesContextMenu = registerSeriesContextMenu(
+    servicesManager,
+    commandsManager,
+  );
+
   // Register language toggle command
   commandsManager.registerCommand('DEFAULT', 'toggleLanguage', {
     commandFn: () => {
@@ -197,7 +207,15 @@ const baseModeConfig = {
   toolbarButtons: horusToolbarButtons,
   toolbarSections: horusToolbarSections,
   onModeEnter: horusOnModeEnter,
-  onModeExit: basicModeInstance.onModeExit,
+  onModeExit: function ({ servicesManager, extensionManager }: withAppTypes) {
+    // Clean up series context menu listeners
+    if ((this as any)._cleanupSeriesContextMenu) {
+      (this as any)._cleanupSeriesContextMenu();
+      (this as any)._cleanupSeriesContextMenu = null;
+    }
+    // Call basic mode's onModeExit
+    basicModeInstance.onModeExit.call(this, { servicesManager, extensionManager });
+  },
   validationTags: { study: [], series: [] },
   enableSegmentationEdit: false,
 };
@@ -268,3 +286,4 @@ export { initToolGroups };
 export { horusInitToolGroups };
 export { horusHotkeyBindings };
 export { default as toolbarButtons } from './toolbarButtons';
+export { buildSeriesMenuItems, registerSeriesContextMenu } from './seriesContextMenu';
