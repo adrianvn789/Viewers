@@ -16,6 +16,7 @@ import horusToolbarButtons from './toolbarButtons';
 import { horusHotkeyBindings } from './hotkeyBindings';
 import horusInitToolGroups from './initToolGroups';
 import { registerSeriesContextMenu } from './seriesContextMenu';
+import { initLayoutPersistence } from './useLayoutPersistence';
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -176,6 +177,21 @@ function horusOnModeEnter({
     commandsManager,
   );
 
+  // ── Layout persistence (auto-save + restore) ────────────────────
+  // Extract studyInstanceUID from the current route URL params.
+  // OHIF passes study UIDs via URL: /viewer?StudyInstanceUIDs=1.2.3...
+  const urlParams = new URLSearchParams(window.location.search);
+  const studyUIDs = urlParams.get('StudyInstanceUIDs');
+  const primaryStudyUID = studyUIDs?.split(',')[0] || '';
+
+  if (primaryStudyUID) {
+    const layoutPersistence = initLayoutPersistence(servicesManager, primaryStudyUID);
+    (this as any)._layoutPersistence = layoutPersistence;
+
+    // Restore saved layout after a short delay to ensure displaySets are loaded
+    setTimeout(() => layoutPersistence.restore(), 1000);
+  }
+
   // Register language toggle command
   commandsManager.registerCommand('DEFAULT', 'toggleLanguage', {
     commandFn: () => {
@@ -208,6 +224,12 @@ const baseModeConfig = {
   toolbarSections: horusToolbarSections,
   onModeEnter: horusOnModeEnter,
   onModeExit: function ({ servicesManager, extensionManager }: withAppTypes) {
+    // Save layout before exiting (best-effort, don't await in exit)
+    if ((this as any)._layoutPersistence) {
+      (this as any)._layoutPersistence.saveNow();
+      (this as any)._layoutPersistence.destroy();
+      (this as any)._layoutPersistence = null;
+    }
     // Clean up series context menu listeners
     if ((this as any)._cleanupSeriesContextMenu) {
       (this as any)._cleanupSeriesContextMenu();
@@ -287,3 +309,4 @@ export { horusInitToolGroups };
 export { horusHotkeyBindings };
 export { default as toolbarButtons } from './toolbarButtons';
 export { buildSeriesMenuItems, registerSeriesContextMenu } from './seriesContextMenu';
+export { initLayoutPersistence } from './useLayoutPersistence';
