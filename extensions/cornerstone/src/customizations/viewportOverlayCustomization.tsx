@@ -1,3 +1,5 @@
+import React from 'react';
+
 export default {
   'viewportOverlay.topLeft': [
     {
@@ -38,15 +40,24 @@ export default {
         (referenceInstance?.RepetitionTime != null || referenceInstance?.EchoTime != null),
       contentF: ({ referenceInstance }) => {
         const parts = [];
-        if (referenceInstance.RepetitionTime != null)
-          parts.push(`TR: ${Math.round(Number(referenceInstance.RepetitionTime))} ms`);
-        if (referenceInstance.EchoTime != null)
-          parts.push(`TE: ${Number(referenceInstance.EchoTime).toFixed(1)} ms`);
+        if (referenceInstance.RepetitionTime != null) {
+          parts.push(
+            <span key="tr">
+              <span className="opacity-[0.70]">TR:</span>{' '}
+              {Math.round(Number(referenceInstance.RepetitionTime))} ms
+            </span>
+          );
+        }
+        if (referenceInstance.EchoTime != null) {
+          parts.push(
+            <span key="te">
+              <span className="opacity-[0.70]">TE:</span>{' '}
+              {Number(referenceInstance.EchoTime).toFixed(1)} ms
+            </span>
+          );
+        }
 
         // Fat suppression: derived from multiple DICOM tags (no single FS tag exists)
-        // ScanningSequence (0018,0020) containing 'IR' = inversion recovery
-        // SequenceVariant (0018,0021) containing 'FS' = fat saturation
-        // ScanOptions containing 'FS' or 'FC' = fat suppression/correction
         const scanSeq = String(referenceInstance.ScanningSequence || '');
         const seqVar = String(referenceInstance.SequenceVariant || '');
         const scanOpts = String(referenceInstance.ScanOptions || '');
@@ -55,9 +66,22 @@ export default {
           seqVar.includes('FS') ||
           scanOpts.includes('FS') ||
           scanOpts.includes('FC');
-        parts.push(`FS: ${hasFS ? 'Yes' : 'No'}`);
+        parts.push(
+          <span key="fs">
+            <span className="opacity-[0.70]">FS:</span> {hasFS ? 'Yes' : 'No'}
+          </span>
+        );
 
-        return parts.join(' | ');
+        return (
+          <div className="flex flex-row">
+            {parts.map((part, i) => (
+              <span key={i}>
+                {i > 0 && <span className="opacity-[0.70]"> | </span>}
+                {part}
+              </span>
+            ))}
+          </div>
+        );
       },
     },
   ],
