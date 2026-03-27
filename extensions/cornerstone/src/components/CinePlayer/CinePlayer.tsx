@@ -18,28 +18,37 @@ function WrappedCinePlayer({
   const [appConfig] = useAppConfig();
   const isMountedRef = useRef(null);
 
-  const cineHandler = () => {
-    if (!cines?.[viewportId] || !enabledVPElement) {
+  // Use refs to access current values without triggering effect re-runs.
+  // This prevents the stop/start cycle that causes cine flickering.
+  const cinesRef = useRef(cines);
+  cinesRef.current = cines;
+
+  const isCineEnabledRef = useRef(isCineEnabled);
+  isCineEnabledRef.current = isCineEnabled;
+
+  const cineHandler = useCallback(() => {
+    const currentCines = cinesRef.current;
+    if (!currentCines?.[viewportId] || !enabledVPElement) {
       return;
     }
 
-    const { isPlaying = false, frameRate = 24 } = cines[viewportId];
+    const { isPlaying = false, frameRate = 24 } = currentCines[viewportId];
     const validFrameRate = Math.max(frameRate, 1);
 
     return isPlaying
       ? cineService.playClip(enabledVPElement, { framesPerSecond: validFrameRate, viewportId })
       : cineService.stopClip(enabledVPElement);
-  };
+  }, [viewportId, enabledVPElement, cineService]);
 
   const newDisplaySetHandler = useCallback(() => {
-    if (!enabledVPElement || !isCineEnabled) {
+    if (!enabledVPElement || !isCineEnabledRef.current) {
       return;
     }
 
     const { viewports } = viewportGridService.getState();
     const { displaySetInstanceUIDs } = viewports.get(viewportId);
     let frameRate = 24;
-    let isPlaying = cines[viewportId]?.isPlaying || false;
+    let isPlaying = cinesRef.current[viewportId]?.isPlaying || false;
     displaySetInstanceUIDs.forEach(displaySetInstanceUID => {
       const displaySet = displaySetService.getDisplaySetByUID(displaySetInstanceUID);
 
@@ -72,7 +81,7 @@ function WrappedCinePlayer({
     }
     cineService.setCine({ id: viewportId, isPlaying, frameRate });
     setNewStackFrameRate(frameRate);
-  }, [displaySetService, viewportId, viewportGridService, cines, isCineEnabled, enabledVPElement]);
+  }, [displaySetService, viewportId, viewportGridService, enabledVPElement, appConfig, cineService]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -121,11 +130,32 @@ function WrappedCinePlayer({
     };
   }, [enabledVPElement, newDisplaySetHandler, viewportId]);
 
+  // Track the cine state for this viewport and call playClip/stopClip only
+  // when isPlaying or frameRate actually changes — not on every cines
+  // reference update.  This prevents the stop-then-start cycle that caused
+  // visible flickering.
+  const prevCineRef = useRef<{ isPlaying: boolean; frameRate: number } | null>(null);
+
   useEffect(() => {
-    if (!cines || !cines[viewportId] || !enabledVPElement || !isMountedRef.current) {
+    if (!enabledVPElement || !isMountedRef.current) {
       return;
     }
 
+    const currentCine = cines?.[viewportId];
+    if (!currentCine) {
+      return;
+    }
+
+    const prev = prevCineRef.current;
+    const isPlaying = currentCine.isPlaying ?? false;
+    const frameRate = currentCine.frameRate ?? 24;
+
+    // Only call cineHandler when the play state or frame rate actually changed
+    if (prev && prev.isPlaying === isPlaying && prev.frameRate === frameRate) {
+      return;
+    }
+
+    prevCineRef.current = { isPlaying, frameRate };
     cineHandler();
 
     return () => {

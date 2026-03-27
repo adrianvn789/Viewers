@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { Enums } from '@cornerstonejs/core';
+import { utilities } from '@cornerstonejs/tools';
 
 function ViewportImageSliceLoadingIndicator({ viewportData, element }) {
   const [loading, setLoading] = useState(false);
@@ -9,28 +10,51 @@ function ViewportImageSliceLoadingIndicator({ viewportData, element }) {
   const loadIndicatorRef = useRef(null);
   const imageIdToBeLoaded = useRef(null);
 
-  const setLoadingState = evt => {
+  // Check if cine clip is currently playing on this element.
+  // During cine playback we suppress the loading overlay to avoid
+  // full-viewport black flashes between frames (the overlay covers the
+  // entire viewport with 50% opacity, creating visible flickering).
+  const isCinePlaying = useCallback(() => {
+    try {
+      const toolState = utilities.cine.getToolState(element);
+      return toolState?.intervalId !== undefined;
+    } catch {
+      return false;
+    }
+  }, [element]);
+
+  const setLoadingState = useCallback(
+    evt => {
+      // Suppress loading overlay during cine playback
+      if (isCinePlaying()) {
+        return;
+      }
+
+      clearTimeout(loadIndicatorRef.current);
+
+      loadIndicatorRef.current = setTimeout(() => {
+        // Re-check: cine may have started during the timeout window
+        if (!isCinePlaying()) {
+          setLoading(true);
+        }
+      }, 50);
+    },
+    [isCinePlaying]
+  );
+
+  const setFinishLoadingState = useCallback(evt => {
     clearTimeout(loadIndicatorRef.current);
-
-    loadIndicatorRef.current = setTimeout(() => {
-      setLoading(true);
-    }, 50);
-  };
-
-  const setFinishLoadingState = evt => {
-    clearTimeout(loadIndicatorRef.current);
-
     setLoading(false);
-  };
+  }, []);
 
-  const setErrorState = evt => {
+  const setErrorState = useCallback(evt => {
     clearTimeout(loadIndicatorRef.current);
 
     if (imageIdToBeLoaded.current === evt.detail.imageId) {
       setError(evt.detail.error);
       imageIdToBeLoaded.current = null;
     }
-  };
+  }, []);
 
   useEffect(() => {
     element.addEventListener(Enums.Events.STACK_VIEWPORT_SCROLL, setLoadingState);
@@ -44,7 +68,7 @@ function ViewportImageSliceLoadingIndicator({ viewportData, element }) {
 
       element.removeEventListener(Enums.Events.IMAGE_LOAD_ERROR, setErrorState);
     };
-  }, [element, viewportData]);
+  }, [element, viewportData, setLoadingState, setFinishLoadingState, setErrorState]);
 
   if (error) {
     return (
