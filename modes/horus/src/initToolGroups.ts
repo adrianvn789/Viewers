@@ -331,12 +331,30 @@ function initVolume3DToolGroup(extensionManager, toolGroupService) {
  *
  * Called AFTER basicOnModeEnter to re-create tool groups with swapped
  * mouse bindings (right-click = W/L instead of Zoom).
+ *
+ * basicOnModeEnter already creates these tool groups via initToolGroups,
+ * so we must destroy existing ones before re-creating with Horus bindings.
  */
 export default function horusInitToolGroups(
   extensionManager,
   toolGroupService,
   commandsManager
 ) {
+  // Destroy tool groups created by basicOnModeEnter so we can re-create
+  // them with RadiAnt-parity mouse bindings. Silently skip any that
+  // don't exist yet (e.g. SRToolGroup is only created if the SR
+  // extension is loaded).
+  const toolGroupIds = ['default', 'SRToolGroup', 'mpr', 'volume3d'];
+  for (const id of toolGroupIds) {
+    try {
+      if (toolGroupService.getToolGroup(id)) {
+        toolGroupService.destroyToolGroup(id);
+      }
+    } catch {
+      // Tool group doesn't exist yet -- safe to ignore
+    }
+  }
+
   initDefaultToolGroup(extensionManager, toolGroupService, commandsManager, 'default');
   initSRToolGroup(extensionManager, toolGroupService);
   initMPRToolGroup(extensionManager, toolGroupService, commandsManager);
