@@ -26,7 +26,8 @@ function PanelStudyBrowser({
   onDoubleClickThumbnailHandlerCallBack,
 }) {
   const { servicesManager, commandsManager, extensionManager } = useSystem();
-  const { displaySetService, customizationService } = servicesManager.services;
+  const { displaySetService, customizationService, viewportGridService } =
+    servicesManager.services;
   const navigate = useNavigate();
   const studyMode =
     (customizationService.getCustomization('studyBrowser.studyMode') as string) || 'all';
@@ -343,6 +344,39 @@ function PanelStudyBrowser({
 
   const tabs = createStudyBrowserTabs(StudyInstanceUIDs, studyDisplayList, displaySets);
 
+  /**
+   * Fill all viewport grid slots with imaging series from the given study.
+   * Series are sorted by SeriesNumber for consistent ordering.
+   */
+  function _fillViewportsWithStudySeries(StudyInstanceUID) {
+    const studyDisplaySets = displaySetService.activeDisplaySets
+      .filter(ds => ds.StudyInstanceUID === StudyInstanceUID)
+      .filter(ds => !thumbnailNoImageModalities.includes(ds.Modality));
+
+    if (!studyDisplaySets.length) {
+      return false;
+    }
+
+    studyDisplaySets.sort((a, b) => (a.SeriesNumber || 0) - (b.SeriesNumber || 0));
+
+    const gridState = viewportGridService.getState();
+    const viewportIds = Array.from(gridState.viewports.keys());
+
+    const viewportsToUpdate = viewportIds.map((viewportId, i) => {
+      const ds =
+        i < studyDisplaySets.length
+          ? studyDisplaySets[i]
+          : studyDisplaySets[studyDisplaySets.length - 1];
+      return {
+        viewportId,
+        displaySetInstanceUIDs: [ds.displaySetInstanceUID],
+      };
+    });
+
+    commandsManager.run('setDisplaySetsForViewports', { viewportsToUpdate });
+    return true;
+  }
+
   // TODO: Should not fire this on "close"
   function _handleStudyClick(StudyInstanceUID) {
     const shouldCollapseStudy = expandedStudyInstanceUIDs.includes(StudyInstanceUID);
@@ -355,6 +389,31 @@ function PanelStudyBrowser({
     if (!shouldCollapseStudy) {
       const madeInClient = true;
       requestDisplaySetCreationForStudy(displaySetService, StudyInstanceUID, madeInClient);
+
+      // Try to fill viewports immediately if display sets already exist
+      const filled = _fillViewportsWithStudySeries(StudyInstanceUID);
+
+      if (!filled) {
+        // Display sets not yet created -- listen for them with a one-shot subscription
+        const subscription = displaySetService.subscribe(
+          displaySetService.EVENTS.DISPLAY_SETS_ADDED,
+          ({ displaySetsAdded }) => {
+            const hasStudySets = displaySetsAdded.some(
+              ds => ds.StudyInstanceUID === StudyInstanceUID
+            );
+            if (hasStudySets) {
+              _fillViewportsWithStudySeries(StudyInstanceUID);
+              subscription.unsubscribe();
+              clearTimeout(timeoutId);
+            }
+          }
+        );
+
+        // Safety timeout to avoid leaking the subscription
+        const timeoutId = setTimeout(() => {
+          subscription.unsubscribe();
+        }, 3000);
+      }
     }
   }
 
