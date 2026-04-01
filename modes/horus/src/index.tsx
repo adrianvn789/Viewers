@@ -55,6 +55,7 @@ const horusToolbarSections = {
     'ViewportTools',
     'LayoutDisplayTools',
     'ThreeDExportTools',
+    'Layout',
   ],
 
   // Group 1: Navigation -- Pointer is the representative (default state)
@@ -78,10 +79,10 @@ const horusToolbarSections = {
     'Reset', 'rotate-right', 'flipHorizontal', 'invert', 'Magnify', 'Probe',
   ],
 
-  // Group 5: Layout & Display -- Cine is the representative (Layout is a special
-  // component without icon; Crosshairs only works in MPR viewports)
+  // Group 5: Layout & Display -- Cine is the representative
+  // (Layout lives in the primary section because its popover can't nest inside a dropdown)
   LayoutDisplayTools: [
-    'Cine', 'Layout', 'Crosshairs', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
+    'Cine', 'Crosshairs', 'ReferenceLines', 'ImageOverlayViewer', 'ImageSliceSync',
   ],
 
   // Group 6: 3D + Export -- MPR is the representative
