@@ -17,6 +17,7 @@ import { horusHotkeyBindings } from './hotkeyBindings';
 import horusInitToolGroups from './initToolGroups';
 import { registerSeriesContextMenu } from './seriesContextMenu';
 import { initLayoutPersistence } from './useLayoutPersistence';
+import { applyProtocol } from '../../../extensions/horus-datasource/src/hangingProtocol';
 
 export const extensionDependencies = {
   ...basicDependencies,
@@ -191,6 +192,18 @@ function horusOnModeEnter({
 
     // Restore saved layout after a short delay to ensure displaySets are loaded
     setTimeout(() => layoutPersistence.restore(), 1000);
+
+    // ── Anatomy-aware hanging protocol apply (Phase 04.3-03 / W5, W6) ──
+    // Saved layout wins (useLayoutPersistence.restore above). When no saved
+    // layout exists, applyProtocol asks the gateway for an anatomy-specific
+    // OHIF v3 protocol (chest-ct, brain-mri, knee-mri, ...). Fire-and-forget
+    // so first paint is never blocked; protocol re-arranges within ~500ms.
+    setTimeout(() => {
+      applyProtocol(servicesManager, primaryStudyUID).catch(err =>
+        // eslint-disable-next-line no-console
+        console.error('[mode] applyProtocol failed', err),
+      );
+    }, 1500);
   }
 
   // Register language toggle command

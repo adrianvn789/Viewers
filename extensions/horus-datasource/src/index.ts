@@ -1,11 +1,12 @@
 import { id } from './id.js';
 import getPanelModule from './getPanelModule';
+import { applyProtocol, registerAllProtocols } from './hangingProtocol';
 
 /**
  * Horus DataSource Extension
  *
- * Phase 04.3-02 wiring: adds the Remote PACS worklist panel module.
- * Plan 04.3-03 will augment with hanging protocol apply logic.
+ * Phase 04.3-02 wiring: Remote PACS worklist panel module.
+ * Phase 04.3-03 wiring: hanging-protocol apply helpers for the mode lifecycle.
  */
 const horusDatasourceExtension = {
   id,
@@ -13,3 +14,7 @@ const horusDatasourceExtension = {
 };
 
 export default horusDatasourceExtension;
+
+// Named exports consumed by Viewers/modes/horus/src/index.tsx
+export { applyProtocol, registerAllProtocols };
+export * as hangingProtocol from './hangingProtocol';

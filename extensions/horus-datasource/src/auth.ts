@@ -1,15 +1,27 @@
 /**
  * Shared JWT accessor for horus-datasource fetch helpers.
  *
- * STUB: Plan 04.3-03 OWNS this file and will replace it with the full
- * localStorage + /api/dev-token implementation. Plan 04.3-02 ships this
- * minimal shim so bundling does not fail if Plan 02 lands before Plan 03.
+ * Plan 04.3-03 OWNS this file (Plan 04.3-02 shipped an identical STUB to avoid
+ * bundling failures when it landed first). This is the final implementation.
  *
  * Pattern source: Viewers/modes/horus/src/useLayoutPersistence.ts:20-37
- * (canonical 'ohif-token' localStorage key, /api/dev-token fallback).
+ * — single source of truth for Bearer tokens.
+ *
+ * Resolution order:
+ *   1. localStorage['ohif-token'] (login flow stashes it here)
+ *   2. GET /api/dev-token (gateway dev mode, DEV_TOKEN_ENABLED=true)
+ *   3. '' (empty Bearer -> 401, surface to caller)
  */
 
 let cachedDevToken: string | null = null;
+
+/**
+ * Clear the cached dev-token. Useful for tests and for forcing a re-fetch
+ * after the gateway restarts with a rotated secret.
+ */
+export function clearCachedDevToken(): void {
+  cachedDevToken = null;
+}
 
 export async function getAccessToken(): Promise<string> {
   const stored =
