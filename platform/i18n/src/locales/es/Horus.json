@@ -153,5 +153,25 @@
   "anonymize.error.404": "Estudio no encontrado",
   "anonymize.error.503": "Servicio de anonimizacion no configurado",
   "anonymize.error.500": "Anonimizacion fallida; revise los registros del gateway",
-  "anonymize.error.unknown": "Anonimizacion fallida (error desconocido)"
+  "anonymize.error.unknown": "Anonimizacion fallida (error desconocido)",
+
+  "remotePacs.title": "PACS remoto",
+  "remotePacs.selectPacs": "PACS remoto",
+  "remotePacs.echo.label": "Echo",
+  "remotePacs.echo.busy": "Probando...",
+  "remotePacs.echo.failed": "Echo fallido",
+  "remotePacs.field.PatientID": "ID del paciente",
+  "remotePacs.field.PatientName": "Nombre del paciente",
+  "remotePacs.field.AccessionNumber": "Numero de acceso",
+  "remotePacs.field.StudyDate": "Fecha de estudio (AAAAMMDD)",
+  "remotePacs.field.Modality": "Modalidad",
+  "remotePacs.search": "Buscar",
+  "remotePacs.searchBusy": "Buscando...",
+  "remotePacs.retrieve": "Recuperar",
+  "remotePacs.jobs.study": "UID del estudio",
+  "remotePacs.jobs.state": "Estado",
+  "remotePacs.jobs.pending": "Pendiente",
+  "remotePacs.jobs.retrieving": "Recuperando",
+  "remotePacs.jobs.stored": "Almacenado",
+  "remotePacs.jobs.failed": "Fallido"
 }

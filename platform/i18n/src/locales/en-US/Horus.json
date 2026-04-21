@@ -153,5 +153,25 @@
   "anonymize.error.404": "Study not found",
   "anonymize.error.503": "Anonymization service not configured",
   "anonymize.error.500": "Anonymization failed; check gateway logs",
-  "anonymize.error.unknown": "Anonymization failed (unknown error)"
+  "anonymize.error.unknown": "Anonymization failed (unknown error)",
+
+  "remotePacs.title": "Remote PACS",
+  "remotePacs.selectPacs": "Remote PACS",
+  "remotePacs.echo.label": "Echo",
+  "remotePacs.echo.busy": "Pinging...",
+  "remotePacs.echo.failed": "Echo failed",
+  "remotePacs.field.PatientID": "Patient ID",
+  "remotePacs.field.PatientName": "Patient Name",
+  "remotePacs.field.AccessionNumber": "Accession #",
+  "remotePacs.field.StudyDate": "Study Date (YYYYMMDD)",
+  "remotePacs.field.Modality": "Modality",
+  "remotePacs.search": "Search",
+  "remotePacs.searchBusy": "Searching...",
+  "remotePacs.retrieve": "Retrieve",
+  "remotePacs.jobs.study": "Study UID",
+  "remotePacs.jobs.state": "State",
+  "remotePacs.jobs.pending": "Pending",
+  "remotePacs.jobs.retrieving": "Retrieving",
+  "remotePacs.jobs.stored": "Stored",
+  "remotePacs.jobs.failed": "Failed"
 }
