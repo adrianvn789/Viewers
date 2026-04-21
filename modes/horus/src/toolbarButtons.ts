@@ -663,6 +663,17 @@ const threeDAndExportTools: Button[] = [
       ],
     },
   },
+  // Phase 04.3-04 — Anonymize & Export study (PS3.15 Basic Profile).
+  // Uses custom uiType registered by horus-ai getToolbarModule
+  // (ToolbarAnonymizeButton reads active study UID at click time).
+  {
+    id: 'AnonymizeExport',
+    uiType: 'ohif.horusAnonymize',
+    props: {
+      label: i18n.t('Horus:anonymize.exportButton.label'),
+      tooltip: i18n.t('Horus:anonymize.exportButton.tooltip'),
+    },
+  },
 ];
 
 // --------------------------------------------------------------------------

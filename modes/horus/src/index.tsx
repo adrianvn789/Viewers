@@ -87,8 +87,10 @@ const horusToolbarSections = {
   ],
 
   // Group 6: 3D + Export -- MPR is the representative
+  // AnonymizeExport (Phase 04.3-04) joins the export family so operators
+  // can trigger a PS3.15 anonymized ZIP from the same dropdown.
   ThreeDExportTools: [
-    'MPRLayout', 'VolumeRendering', 'MIPView', 'Capture',
+    'MPRLayout', 'VolumeRendering', 'MIPView', 'Capture', 'AnonymizeExport',
   ],
 
   // Viewport action menus (unchanged)

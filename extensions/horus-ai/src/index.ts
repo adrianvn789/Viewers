@@ -8,6 +8,7 @@ import getCommandsModule from './getCommandsModule';
 import getCustomizationModule from './getCustomizationModule';
 import ToolbarDivider from './components/ToolbarDivider';
 import ToolbarOverflowChevron from './components/ToolbarOverflowChevron';
+import ToolbarAnonymizeButton from './components/ToolbarAnonymizeButton';
 import { TextAnnotationTool, SpineLabelTool } from './tools';
 import ShortcutOverlay from './components/ShortcutOverlay';
 
@@ -64,7 +65,7 @@ const horusAiExtension = {
    * evaluate functions are available when the toolbar processes button
    * definitions in onModeEnter -> toolbarService.register(toolbarButtons).
    */
-  getToolbarModule() {
+  getToolbarModule({ servicesManager }) {
     return [
       {
         name: 'evaluate.horus.languageToggle',
@@ -88,6 +89,15 @@ const horusAiExtension = {
       {
         name: 'ohif.toolbarOverflowChevron',
         defaultComponent: ToolbarOverflowChevron,
+      },
+      // Phase 04.3-04 — Anonymize & Export toolbar button.
+      // The wrapper reads the active StudyInstanceUID at click time from
+      // servicesManager (viewportGridService + displaySetService) and
+      // delegates to AnonymizeExportButton which owns the POST + dialog.
+      {
+        name: 'ohif.horusAnonymize',
+        defaultComponent: () =>
+          React.createElement(ToolbarAnonymizeButton, { servicesManager }),
       },
     ];
   },
