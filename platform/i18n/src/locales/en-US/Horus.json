@@ -173,5 +173,14 @@
   "remotePacs.jobs.pending": "Pending",
   "remotePacs.jobs.retrieving": "Retrieving",
   "remotePacs.jobs.stored": "Stored",
-  "remotePacs.jobs.failed": "Failed"
+  "remotePacs.jobs.failed": "Failed",
+
+  "hangingProtocol.applied": "Protocol: {{name}}",
+  "hangingProtocol.default": "Default layout",
+  "hangingProtocol.savedLayoutWins": "Using saved layout",
+  "hangingProtocol.anatomy.chest-ct": "Chest CT",
+  "hangingProtocol.anatomy.brain-mri": "Brain MRI",
+  "hangingProtocol.anatomy.spine-mri": "Spine MRI",
+  "hangingProtocol.anatomy.abdomen-ct": "Abdomen CT",
+  "hangingProtocol.anatomy.knee-mri": "Knee MRI"
 }

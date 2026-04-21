@@ -173,5 +173,14 @@
   "remotePacs.jobs.pending": "Pendiente",
   "remotePacs.jobs.retrieving": "Recuperando",
   "remotePacs.jobs.stored": "Almacenado",
-  "remotePacs.jobs.failed": "Fallido"
+  "remotePacs.jobs.failed": "Fallido",
+
+  "hangingProtocol.applied": "Protocolo: {{name}}",
+  "hangingProtocol.default": "Disposicion por defecto",
+  "hangingProtocol.savedLayoutWins": "Usando disposicion guardada",
+  "hangingProtocol.anatomy.chest-ct": "TC de torax",
+  "hangingProtocol.anatomy.brain-mri": "RM cerebral",
+  "hangingProtocol.anatomy.spine-mri": "RM de columna",
+  "hangingProtocol.anatomy.abdomen-ct": "TC abdominal",
+  "hangingProtocol.anatomy.knee-mri": "RM de rodilla"
 }
