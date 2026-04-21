@@ -138,5 +138,20 @@
   "Recording...": "Recording...",
   "Stop Recording": "Stop Recording",
   "Export as Video": "Export as Video",
-  "3D tools require CT or MR volume data": "3D tools require CT or MR volume data"
+  "3D tools require CT or MR volume data": "3D tools require CT or MR volume data",
+
+  "anonymize.exportButton.label": "Anonymize & Export",
+  "anonymize.exportButton.busy": "Exporting...",
+  "anonymize.exportButton.tooltip": "Anonymize study (PS3.15) and download as ZIP",
+  "anonymize.burntInWarning.title": "Burnt-in patient information detected",
+  "anonymize.burntInWarning.body": "This study contains pixel data with possible patient identifiers (BurnedInAnnotation = YES). Pixel scrubbing is not performed in this export. Confirm you understand before downloading.",
+  "anonymize.burntInWarning.acknowledge": "I understand pixel-burnt PHI is NOT removed",
+  "anonymize.burntInWarning.continue": "Continue download",
+  "anonymize.burntInWarning.cancel": "Cancel",
+  "anonymize.error.401": "Authentication required",
+  "anonymize.error.403": "Not authorized",
+  "anonymize.error.404": "Study not found",
+  "anonymize.error.503": "Anonymization service not configured",
+  "anonymize.error.500": "Anonymization failed; check gateway logs",
+  "anonymize.error.unknown": "Anonymization failed (unknown error)"
 }
