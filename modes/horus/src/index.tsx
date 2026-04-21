@@ -22,6 +22,9 @@ import { applyProtocol } from '../../../extensions/horus-datasource/src/hangingP
 export const extensionDependencies = {
   ...basicDependencies,
   '@ohif/extension-horus-ai': '@ohif/extension-horus-ai',
+  // Phase 04.3-04: declare horus-datasource so getPanelModule
+  // (horus-remote-pacs-tab) is registered for this mode.
+  '@ohif/extension-horus-datasource': '@ohif/extension-horus-datasource',
 };
 
 export const horusLayout = {
@@ -29,7 +32,14 @@ export const horusLayout = {
   id: ohif.layout,
   props: {
     ...basicLayout.props,
-    leftPanels: [ohif.thumbnailList],
+    // Phase 04.3-04: Remote PACS tab joins the thumbnail list in the
+    // left side panel so operators can trigger C-ECHO / C-FIND / C-MOVE
+    // against external legacy PACS without leaving the viewer. The
+    // Anonymize-Export flow remains toolbar-driven (see toolbarButtons).
+    leftPanels: [
+      ohif.thumbnailList,
+      '@ohif/extension-horus-datasource.panelModule.horus-remote-pacs-tab',
+    ],
     leftPanelResizable: true,
     rightPanels: ['@ohif/extension-horus-ai.panelModule.aiStatus'],
     rightPanelClosed: true,
