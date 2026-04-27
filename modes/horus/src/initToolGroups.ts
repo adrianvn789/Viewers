@@ -1,16 +1,8 @@
 /**
- * Horus-specific tool group initialization with RadiAnt mouse bindings.
- *
- * RadiAnt convention:
- *   - Right-click drag  = Window/Level (Secondary mouse button)
- *   - Middle-click drag  = Pan (Auxiliary mouse button)
- *   - Scroll wheel       = Stack scroll (browse slices)
- *   - Left-click         = Active tool (Primary mouse button)
- *   - Zoom via keyboard (Z) or toolbar only -- not on right-click
- *
- * Overrides ALL tool groups (default, SR, MPR, Volume3D) to ensure
- * consistent right-click = W/L behavior across all viewport types.
- * See Pitfall 5 from research doc.
+ * Phase 04.4 D-05: RadiAnt-style mouse bindings.
+ * Default / MPR / SR tool groups: Left=Pan, Right=Zoom, Middle=W/L, Wheel=StackScroll.
+ * Volume3D exception: Left=TrackballRotate, Right=Zoom, Middle=Pan.
+ * Supersedes Phase 04.1's right-click=W/L lock (see ROADMAP Evolution log).
  */
 
 const colours = {
@@ -39,26 +31,15 @@ function initDefaultToolGroup(
 
   const tools = {
     active: [
-      // RadiAnt: right-click = Window/Level
-      {
-        toolName: toolNames.WindowLevel,
-        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }],
-      },
-      // Middle-click = Pan (unchanged from OHIF)
-      {
-        toolName: toolNames.Pan,
-        bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
-      },
-      // Scroll = browse slices
-      {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
-      },
-      // Zoom: no mouse binding -- activated via keyboard (Z) or toolbar only
-      {
-        toolName: toolNames.Zoom,
-        bindings: [{ numTouchPoints: 2 }],
-      },
+      // D-05: Left = Pan
+      { toolName: toolNames.Pan,         bindings: [{ mouseButton: Enums.MouseBindings.Primary }] },
+      // D-05: Right-click drag = Zoom (right-click pure click still opens series context menu;
+      //       seriesContextMenu.tsx uses MOVEMENT_THRESHOLD = 3 to discriminate.)
+      { toolName: toolNames.Zoom,        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }] },
+      // D-05: Middle / wheel-click = Window/Level
+      { toolName: toolNames.WindowLevel, bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }] },
+      // Wheel scroll = stack scroll (unchanged)
+      { toolName: toolNames.StackScroll, bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }] },
     ],
     passive: [
       { toolName: toolNames.Length },
@@ -144,23 +125,15 @@ function initSRToolGroup(extensionManager, toolGroupService) {
 
   const tools = {
     active: [
-      // RadiAnt: right-click = Window/Level (consistent across all tool groups)
-      {
-        toolName: toolNames.WindowLevel,
-        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }],
-      },
-      {
-        toolName: toolNames.Pan,
-        bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
-      },
-      {
-        toolName: toolNames.Zoom,
-        bindings: [{ numTouchPoints: 2 }],
-      },
-      {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
-      },
+      // D-05: Left = Pan
+      { toolName: toolNames.Pan,         bindings: [{ mouseButton: Enums.MouseBindings.Primary }] },
+      // D-05: Right-click drag = Zoom (right-click pure click still opens series context menu;
+      //       seriesContextMenu.tsx uses MOVEMENT_THRESHOLD = 3 to discriminate.)
+      { toolName: toolNames.Zoom,        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }] },
+      // D-05: Middle / wheel-click = Window/Level
+      { toolName: toolNames.WindowLevel, bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }] },
+      // Wheel scroll = stack scroll (unchanged)
+      { toolName: toolNames.StackScroll, bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }] },
     ],
     passive: [
       { toolName: SRToolNames.SRLength },
@@ -192,23 +165,15 @@ function initMPRToolGroup(extensionManager, toolGroupService, commandsManager) {
 
   const tools = {
     active: [
-      // RadiAnt: right-click = Window/Level in MPR too
-      {
-        toolName: toolNames.WindowLevel,
-        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }],
-      },
-      {
-        toolName: toolNames.Pan,
-        bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
-      },
-      {
-        toolName: toolNames.Zoom,
-        bindings: [{ numTouchPoints: 2 }],
-      },
-      {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
-      },
+      // D-05: Left = Pan
+      { toolName: toolNames.Pan,         bindings: [{ mouseButton: Enums.MouseBindings.Primary }] },
+      // D-05: Right-click drag = Zoom (right-click pure click still opens series context menu;
+      //       seriesContextMenu.tsx uses MOVEMENT_THRESHOLD = 3 to discriminate.)
+      { toolName: toolNames.Zoom,        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }] },
+      // D-05: Middle / wheel-click = Window/Level
+      { toolName: toolNames.WindowLevel, bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }] },
+      // Wheel scroll = stack scroll (unchanged)
+      { toolName: toolNames.StackScroll, bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }] },
     ],
     passive: [
       { toolName: toolNames.Length },
@@ -306,20 +271,12 @@ function initVolume3DToolGroup(extensionManager, toolGroupService) {
 
   const tools = {
     active: [
-      // 3D: TrackballRotate on primary (required for 3D rotation)
-      {
-        toolName: toolNames.TrackballRotateTool,
-        bindings: [{ mouseButton: Enums.MouseBindings.Primary }],
-      },
-      // RadiAnt: right-click = Window/Level even in 3D view
-      {
-        toolName: toolNames.Zoom,
-        bindings: [{ numTouchPoints: 2 }],
-      },
-      {
-        toolName: toolNames.Pan,
-        bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }, { numTouchPoints: 3 }],
-      },
+      // 3D rotate stays on left (TrackballRotateTool requires Primary)
+      { toolName: toolNames.TrackballRotateTool, bindings: [{ mouseButton: Enums.MouseBindings.Primary }] },
+      // D-05: Right = Zoom
+      { toolName: toolNames.Zoom, bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }] },
+      // D-05: Middle = Pan (volume3d does not bind WindowLevel — VR has no W/L)
+      { toolName: toolNames.Pan,  bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }, { numTouchPoints: 3 }] },
     ],
   };
 
@@ -330,7 +287,7 @@ function initVolume3DToolGroup(extensionManager, toolGroupService) {
  * Initialize all Horus tool groups with RadiAnt-parity mouse bindings.
  *
  * Called AFTER basicOnModeEnter to re-create tool groups with swapped
- * mouse bindings (right-click = W/L instead of Zoom).
+ * mouse bindings (D-05: L=Pan, R=Zoom, M=W/L).
  *
  * basicOnModeEnter already creates these tool groups via initToolGroups,
  * so we must destroy existing ones before re-creating with Horus bindings.
