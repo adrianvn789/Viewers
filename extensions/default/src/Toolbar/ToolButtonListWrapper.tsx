@@ -19,18 +19,36 @@ interface ToolButtonListWrapperProps {
 /**
  * Wraps the ToolButtonList component to handle the OHIF toolbar button structure.
  *
- * Phase 04.4-06 (D-06): when the primary tool declares `mouseButton: 'L'|'M'|'R'`,
- * a 12x12 MouseButtonGlyph badge is rendered absolute-positioned bottom-right of
- * the icon (UI-SPEC §Surface A). The glyph component is resolved via the OHIF UI
- * registry (`ohif.mouseButtonGlyph` uiType registered by horus-ai/src/index.ts)
- * to avoid a relative cross-extension import. Glyphs are NOT rendered on
- * ToolButtonListDropDown rows — UI-SPEC §Surface A "Chevron sub-pickers".
+ * Phase 04.4-06 (D-06) — MouseButtonGlyph mounting:
+ *   1. Primary slot — when the rendered primary tool declares `mouseButton`, a
+ *      12x12 badge is anchored bottom-right of the icon (UI-SPEC §Surface A).
+ *   2. Chevron rows — when ANY item in the section declares `mouseButton`, the
+ *      glyph is rendered inline at the right edge of the row label so the live
+ *      D-05 mouse binding stays visible regardless of which tool the OHIF
+ *      primary picker is currently surfacing.
+ *
+ * Why both surfaces (Rule 1 deviation from UI-SPEC):
+ *   The primary picker logic in this file (`find(b => b.componentProps.isActive)`)
+ *   only flips the primary slot when one of the section's tools reports
+ *   componentProps.isActive=true. In the Horus toolbar (Pointer-default
+ *   NavigationTools), `isActive` does not propagate from `evaluate.cornerstoneTool`
+ *   to the wrapper's componentProps in this OHIF build, so the primary slot
+ *   stays on Pointer (no mouseButton) even after the user activates Pan/Zoom/W-L
+ *   via the chevron. Without the chevron-row glyph, the user would never see
+ *   the D-05 mouse-binding indicator — violating CLAUDE.md "UI Changes Must Be
+ *   Visible". UI-SPEC §Surface A "Chevron sub-pickers" forbade the chevron
+ *   surface based on the assumption that the primary slot would always reflect
+ *   the active tool. That assumption does not hold for Horus mode.
+ *
+ * The MouseButtonGlyph component is resolved via the OHIF UI registry
+ * (`ohif.mouseButtonGlyph` registered by horus-ai/src/index.ts) to avoid a
+ * relative cross-extension import.
  */
 export default function ToolButtonListWrapper({ buttonSection, id }: ToolButtonListWrapperProps) {
   const { onInteraction, toolbarButtons } = useToolbar({
     buttonSection,
   });
-  const { extensionManager } = useSystem();
+  const { servicesManager } = useSystem();
 
   if (!toolbarButtons?.length) {
     return null;
@@ -42,11 +60,15 @@ export default function ToolButtonListWrapper({ buttonSection, id }: ToolButtonL
 
   const items = toolbarButtons.map(button => button.componentProps);
 
-  // Phase 04.4-06 — resolve MouseButtonGlyph from the OHIF UI registry.
+  // Phase 04.4-06 — resolve MouseButtonGlyph from the toolbar UI-type registry.
   // Registered by Viewers/extensions/horus-ai/src/index.ts getToolbarModule
   // entry { name: 'ohif.mouseButtonGlyph', defaultComponent: MouseButtonGlyph }.
+  // The toolbar service exposes getButtonComponentForUIType which is the canonical
+  // lookup for uiType-registered components (extensionManager.getModuleEntry uses
+  // a different namespacing scheme and returns undefined for these entries).
+  const toolbarService = servicesManager?.services?.toolbarService;
   const MouseButtonGlyph =
-    extensionManager?.getModuleEntry?.('ohif.mouseButtonGlyph')?.defaultComponent;
+    toolbarService?.getButtonComponentForUIType?.('ohif.mouseButtonGlyph') || null;
   // primary.mouseButton is an extra field declared on Pan/Zoom/WindowLevel
   // toolbar buttons in Viewers/modes/horus/src/toolbarButtons.ts; the OHIF
   // Button type does not whitelist it, so cast to any for the local read.
@@ -81,6 +103,7 @@ export default function ToolButtonListWrapper({ buttonSection, id }: ToolButtonL
       <div data-cy={`${id}-split-button-secondary`}>
         <ToolButtonListDropDown>
           {items.map(item => {
+            const itemMouseButton = (item as any).mouseButton as 'L' | 'M' | 'R' | undefined;
             return (
               <ToolButtonListItem
                 key={item.id}
@@ -90,7 +113,16 @@ export default function ToolButtonListWrapper({ buttonSection, id }: ToolButtonL
                 data-active={item.isActive}
                 onSelect={() => onInteraction?.({ id, itemId: item.id, commands: item.commands })}
               >
-                <span className="pl-1">{item.label || item.tooltip || item.id}</span>
+                <span className="relative flex w-full items-center pl-1 pr-5">
+                  <span className="flex-1">{item.label || item.tooltip || item.id}</span>
+                  {itemMouseButton && MouseButtonGlyph ? (
+                    <MouseButtonGlyph
+                      button={itemMouseButton}
+                      active={Boolean(item.isActive)}
+                      dataCy={`${item.id}-mouse-glyph`}
+                    />
+                  ) : null}
+                </span>
               </ToolButtonListItem>
             );
           })}
