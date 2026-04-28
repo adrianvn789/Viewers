@@ -6,13 +6,19 @@
  * the right-clicked viewport with that series. Already-displayed series show
  * a gold checkmark indicator. SR, SEG, RTSTRUCT, KO, PR modalities are filtered out.
  *
- * Right-click+drag still activates Window/Level (RadiAnt behavior) because the
- * menu only appears when mouse movement between mousedown and contextmenu is < 5px.
+ * Right-click+drag triggers Cornerstone3D Zoom (per Phase 04.4 D-05) — the menu
+ * is deferred to mouseup and only shown when mousemove between mousedown and
+ * mouseup stayed below MOVEMENT_THRESHOLD (3px). The browser fires `contextmenu`
+ * synchronously at mousedown in most environments (verified via Playwright probe
+ * — mousedown -> contextmenu fires within ~10ms BEFORE any pointermove events),
+ * so the original "decide at contextmenu" logic could never observe drag movement.
+ * Mitigates threat T-04.4-02 (right-button drag must NOT open the series menu).
  */
 
 import React from 'react';
 
-const MOVEMENT_THRESHOLD = 5; // pixels -- below this, it's a click, not a drag
+const MOVEMENT_THRESHOLD = 3; // pixels -- below this, it's a click, not a drag
+const TIME_THRESHOLD = 200; // ms -- if held longer than this, treat as drag intent
 
 const excludedModalities = new Set(['SR', 'SEG', 'RTSTRUCT', 'KO', 'PR']);
 
@@ -143,9 +149,17 @@ const SeriesContextMenu = ({
  * document.body that checks if the target is inside a viewport wrapper.
  * This avoids timing issues with viewport DOM elements not existing yet.
  *
- * Mouse movement tracking: On right-button mousedown, record position.
- * On contextmenu event, check if movement was < 5px (click vs drag).
- * If it was a click, show the series menu. If drag, let W/L proceed.
+ * Click-vs-drag discrimination (Phase 04.4 D-05 / T-04.4-02):
+ *   The browser fires `contextmenu` synchronously at mousedown — BEFORE any
+ *   pointermove events accumulate — so we cannot decide click-vs-drag at
+ *   contextmenu time. Instead we:
+ *     1. Always preventDefault on viewport `contextmenu` (suppresses native menu).
+ *     2. Cache the click position + viewport context in `pendingClick`.
+ *     3. Track movement via `pointermove` — if it crosses MOVEMENT_THRESHOLD,
+ *        flag mouseMoved=true (drag intent).
+ *     4. On `mouseup`, if mouseMoved is false (and held < TIME_THRESHOLD),
+ *        show the series menu using the cached pending click. Otherwise,
+ *        Cornerstone3D's Zoom tool keeps the drag and no menu opens.
  *
  * Returns a cleanup function that removes all listeners.
  */
@@ -156,11 +170,40 @@ export function registerSeriesContextMenu(
   const { uiDialogService, viewportGridService, displaySetService } =
     servicesManager.services;
 
-  let mouseDownPos: { x: number; y: number } | null = null;
+  let mouseDownState: { x: number; y: number; time: number } | null = null;
+  let mouseMoved = false;
+  // Pending right-click context captured at contextmenu time.
+  // If the right-button release confirms it was a click (no drag, short hold),
+  // we open the menu using this cache.
+  let pendingClick: {
+    clientX: number;
+    clientY: number;
+    viewportId: string;
+    studyInstanceUID: string;
+  } | null = null;
+
+  const resetState = () => {
+    mouseDownState = null;
+    mouseMoved = false;
+    pendingClick = null;
+  };
 
   const onMouseDown = (e: MouseEvent) => {
     if (e.button === 2) {
-      mouseDownPos = { x: e.clientX, y: e.clientY };
+      mouseDownState = { x: e.clientX, y: e.clientY, time: Date.now() };
+      mouseMoved = false;
+      pendingClick = null;
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (!mouseDownState || mouseMoved) {
+      return;
+    }
+    const dx = Math.abs(e.clientX - mouseDownState.x);
+    const dy = Math.abs(e.clientY - mouseDownState.y);
+    if (Math.sqrt(dx * dx + dy * dy) >= MOVEMENT_THRESHOLD) {
+      mouseMoved = true;
     }
   };
 
@@ -170,20 +213,6 @@ export function registerSeriesContextMenu(
     if (!viewportElement) {
       return;
     }
-
-    if (mouseDownPos) {
-      const dx = Math.abs(e.clientX - mouseDownPos.x);
-      const dy = Math.abs(e.clientY - mouseDownPos.y);
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance >= MOVEMENT_THRESHOLD) {
-        mouseDownPos = null;
-        return;
-      }
-    }
-    mouseDownPos = null;
-
-    e.preventDefault();
-    e.stopPropagation();
 
     const viewportId = viewportElement.getAttribute('data-viewportid');
     if (!viewportId) {
@@ -204,7 +233,41 @@ export function registerSeriesContextMenu(
       return;
     }
 
-    const studyInstanceUID = currentDisplaySet.StudyInstanceUID;
+    // Always suppress the native browser menu inside a viewport — even on a drag,
+    // we don't want the OS-level context menu intruding mid-Zoom.
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Cache the click context. Menu visibility is decided in onMouseUp once
+    // we know whether the gesture was a pure click or a drag.
+    pendingClick = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      viewportId,
+      studyInstanceUID: currentDisplaySet.StudyInstanceUID,
+    };
+  };
+
+  const onMouseUp = (e: MouseEvent) => {
+    if (e.button !== 2) {
+      return;
+    }
+    // Only proceed if a viewport contextmenu actually queued a pending click.
+    if (!pendingClick) {
+      resetState();
+      return;
+    }
+
+    const heldTooLong =
+      mouseDownState && Date.now() - mouseDownState.time >= TIME_THRESHOLD;
+    if (mouseMoved || heldTooLong) {
+      // Drag intent (Zoom) — do NOT show the menu.
+      resetState();
+      return;
+    }
+
+    const { clientX, clientY, viewportId, studyInstanceUID } = pendingClick;
+    resetState();
 
     const onClose = () => {
       uiDialogService.hide('context-menu');
@@ -222,10 +285,7 @@ export function registerSeriesContextMenu(
     uiDialogService.show({
       id: 'context-menu',
       showOverlay: false,
-      defaultPosition: {
-        x: e.clientX,
-        y: e.clientY,
-      },
+      defaultPosition: { x: clientX, y: clientY },
       content: SeriesContextMenu,
       shouldCloseOnEsc: true,
       shouldCloseOnOverlayClick: true,
@@ -238,10 +298,14 @@ export function registerSeriesContextMenu(
   };
 
   document.addEventListener('mousedown', onMouseDown, true);
+  document.addEventListener('pointermove', onPointerMove, true);
   document.addEventListener('contextmenu', onContextMenu, true);
+  document.addEventListener('mouseup', onMouseUp, true);
 
   return () => {
     document.removeEventListener('mousedown', onMouseDown, true);
+    document.removeEventListener('pointermove', onPointerMove, true);
     document.removeEventListener('contextmenu', onContextMenu, true);
+    document.removeEventListener('mouseup', onMouseUp, true);
   };
 }
