@@ -148,6 +148,27 @@ function horusOnModeEnter({
   // customization here, our RadiAnt bindings take effect automatically.
   customizationService.setCustomizations({
     'ohif.hotkeyBindings': horusHotkeyBindings,
+    // ── D-07 — Phase 04.4 OBS-07: 9-row CT W/L preset list ────────────
+    // Extends cornerstone.windowLevelPresets with the full RadiAnt-parity CT
+    // preset table so hotkeys 5-9 actually resolve (commandsModule.ts:920-950
+    // reads modality-nested presets and matches presetName first, then falls
+    // back to Object.values(...)[presetIndex]). Default Cornerstone shipped only
+    // 5 CT entries — keys 5-9 silently no-op'd against that list. PT/MR/etc.
+    // are intentionally NOT overridden so non-CT modalities still get their
+    // built-in defaults.
+    'cornerstone.windowLevelPresets': {
+      CT: [
+        { id: 'ct-soft-tissue', description: 'Soft tissue', window: '400',  level: '40'  },
+        { id: 'ct-lung',        description: 'Lung',        window: '1500', level: '-600' },
+        { id: 'ct-bone',        description: 'Bone',        window: '1800', level: '400' },
+        { id: 'ct-brain',       description: 'Brain',       window: '80',   level: '40'  },
+        { id: 'ct-abdomen',     description: 'Abdomen',     window: '400',  level: '40'  },
+        { id: 'ct-mediastinum', description: 'Mediastinum', window: '350',  level: '50'  },
+        { id: 'ct-liver',       description: 'Liver',       window: '150',  level: '30'  },
+        { id: 'ct-spine',       description: 'Spine',       window: '250',  level: '50'  },
+        { id: 'ct-angio',       description: 'Angio',       window: '600',  level: '160' },
+      ],
+    },
   });
 
   // ── RadiAnt-parity mouse bindings (D-05, plan 04.4-04) ────────────

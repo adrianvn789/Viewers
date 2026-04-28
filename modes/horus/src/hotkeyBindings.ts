@@ -326,34 +326,38 @@ const horusHotkeyBindings = [
     label: 'W/L Brain',
     keys: ['4'],
   },
+  // D-07 — Phase 04.4 OBS-07: keys 5-9 now pass presetName matching the CT
+  // customization slugs registered in horusOnModeEnter (index.tsx). presetIndex
+  // is retained as a fallback per commandsModule.ts:942-943 (presetName resolves
+  // first, presetIndex second). Pitfall 2 mitigation.
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetIndex: 4 },
-    label: 'W/L Preset 5',
+    commandOptions: { presetName: 'ct-abdomen', presetIndex: 4 },
+    label: 'W/L Abdomen',
     keys: ['5'],
   },
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetIndex: 5 },
-    label: 'W/L Preset 6',
+    commandOptions: { presetName: 'ct-mediastinum', presetIndex: 5 },
+    label: 'W/L Mediastinum',
     keys: ['6'],
   },
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetIndex: 6 },
-    label: 'W/L Preset 7',
+    commandOptions: { presetName: 'ct-liver', presetIndex: 6 },
+    label: 'W/L Liver',
     keys: ['7'],
   },
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetIndex: 7 },
-    label: 'W/L Preset 8',
+    commandOptions: { presetName: 'ct-spine', presetIndex: 7 },
+    label: 'W/L Spine',
     keys: ['8'],
   },
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetIndex: 8 },
-    label: 'W/L Preset 9',
+    commandOptions: { presetName: 'ct-angio', presetIndex: 8 },
+    label: 'W/L Angio',
     keys: ['9'],
   },
 ];
