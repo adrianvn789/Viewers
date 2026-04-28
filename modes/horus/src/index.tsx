@@ -150,11 +150,14 @@ function horusOnModeEnter({
     'ohif.hotkeyBindings': horusHotkeyBindings,
   });
 
-  // ── RadiAnt-parity mouse bindings ──────────────────────────────────
-  // Re-create tool groups with swapped mouse bindings:
-  //   right-click = Window/Level (not Zoom)
-  //   middle-click = Pan (unchanged)
-  //   scroll = stack scroll
+  // ── RadiAnt-parity mouse bindings (D-05, plan 04.4-04) ────────────
+  // Re-create tool groups with RadiAnt-parity bindings:
+  //   left-click  = Pan
+  //   right-click = Zoom
+  //   middle-click = Window/Level
+  //   scroll      = stack scroll
+  // Volume3D exception: left = TrackballRotate (3D needs rotate),
+  //   right = Zoom, middle = Pan (no W/L on volume rendering).
   // basicOnModeEnter already called initToolGroups, but we override
   // all groups here for consistent RadiAnt behavior.
   horusInitToolGroups(extensionManager, toolGroupService, commandsManager);

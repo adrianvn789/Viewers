@@ -296,9 +296,11 @@ export default function ShortcutOverlay() {
         >
           {t('Press ? to show this overlay')}
           {' | '}
-          {t('shortcut.mouseRight')}: Window/Level
+          {t('shortcut.mouseLeft')}: Pan
           {' | '}
-          {t('shortcut.mouseMiddle')}: Pan
+          {t('shortcut.mouseRight')}: Zoom
+          {' | '}
+          {t('shortcut.mouseMiddle')}: Window/Level
           {' | '}
           {t('shortcut.mouseScroll')}: Browse
         </div>

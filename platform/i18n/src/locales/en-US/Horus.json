@@ -130,6 +130,7 @@
   "shortcut.undo": "Undo",
   "shortcut.redo": "Redo",
   "shortcut.wlPresets": "W/L Presets",
+  "shortcut.mouseLeft": "Left-click drag",
   "shortcut.mouseRight": "Right-click drag",
   "shortcut.mouseMiddle": "Middle-click drag",
   "shortcut.mouseScroll": "Scroll wheel",
