@@ -70,8 +70,10 @@ const horusToolbarSections = {
   ],
 
   // Group 1: Navigation -- Pointer is the representative (default state)
+  // Phase 04.4-05 OBS-07: WindowLevelPresetsMenu joins as the discoverability
+  // surface for the 0-9 W/L hotkeys (UI-SPEC §Surface C.3).
   NavigationTools: [
-    'Pointer', 'WindowLevel', 'StackScroll', 'Pan', 'Zoom',
+    'Pointer', 'WindowLevel', 'StackScroll', 'Pan', 'Zoom', 'WindowLevelPresetsMenu',
   ],
 
   // Group 2: Measurements -- Length is the representative (most common)

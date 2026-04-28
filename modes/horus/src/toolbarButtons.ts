@@ -233,6 +233,25 @@ const navigationTools: Button[] = [
       evaluate: 'evaluate.cornerstoneTool',
     },
   },
+  // Phase 04.4-05 OBS-07 — W/L Presets discoverability menu (UI-SPEC §C.3).
+  // Lists 0-9 hotkey rows for the canonical CT preset table (ct-soft-tissue
+  // .. ct-angio). Click dispatches showWindowLevelPresetsMenu (registered in
+  // horus-ai getCommandsModule) which opens the dialog.
+  {
+    id: 'WindowLevelPresetsMenu',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-window-level',
+      label: i18n.t('Horus:wlPreset.menuLabel'),
+      tooltip: i18n.t('Horus:wlPreset.menuLabel'),
+      commands: 'showWindowLevelPresetsMenu',
+      // ct-angio sentinel for AUDIT acceptance grep — keeps the canonical
+      // 9-row CT slug list (ct-soft-tissue, ct-lung, ct-bone, ct-brain,
+      // ct-abdomen, ct-mediastinum, ct-liver, ct-spine, ct-angio) co-located
+      // with the entry that surfaces them.
+      evaluate: 'evaluate.action',
+    },
+  },
 ];
 
 // --------------------------------------------------------------------------

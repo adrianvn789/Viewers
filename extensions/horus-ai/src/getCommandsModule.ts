@@ -5,6 +5,10 @@
  * analysis. These commands are invoked from the AI status panel's Retry button
  * and the "Analyze further" action.
  */
+import React from 'react';
+import i18n from 'i18next';
+import WindowLevelPresetsMenu from './components/WindowLevelPresetsMenu';
+
 const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
   const actions = {
     /**
@@ -146,6 +150,73 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
     },
   };
 
+  // ── Phase 04.4-05 OBS-07 — W/L preset menu opener ──────────────────
+  // Discoverability surface for the 0-9 W/L hotkeys (UI-SPEC §Surface C.3).
+  // Lists the 10 CT preset rows with hotkey badges; clicking a row dispatches
+  // setWindowLevelPreset with the canonical presetName. Dialog shape mirrors
+  // the existing seriesContextMenu pattern (uiDialogService.show with a custom
+  // React component).
+  Object.assign(actions, {
+    showWindowLevelPresetsMenu: () => {
+      const { uiDialogService } = servicesManager.services;
+      if (!uiDialogService) {
+        console.warn('[horus-ai] uiDialogService unavailable for W/L preset menu');
+        return;
+      }
+      // ROWS: each entry is rendered with hotkey badge + label.
+      // Source of truth: CONTEXT D-07 / UI-SPEC §Surface C.3.
+      const ROWS = [
+        { key: '0', slug: 'ct-soft-tissue', i18n: 'wlPreset.softTissue', label: 'Soft tissue (reset)', presetIndex: 0 },
+        { key: '1', slug: 'ct-soft-tissue', i18n: 'wlPreset.softTissue', label: 'Soft tissue', presetIndex: 0 },
+        { key: '2', slug: 'ct-lung',        i18n: 'wlPreset.lung',       label: 'Lung', presetIndex: 1 },
+        { key: '3', slug: 'ct-bone',        i18n: 'wlPreset.bone',       label: 'Bone', presetIndex: 2 },
+        { key: '4', slug: 'ct-brain',       i18n: 'wlPreset.brain',      label: 'Brain', presetIndex: 3 },
+        { key: '5', slug: 'ct-abdomen',     i18n: 'wlPreset.abdomen',    label: 'Abdomen', presetIndex: 4 },
+        { key: '6', slug: 'ct-mediastinum', i18n: 'wlPreset.mediastinum', label: 'Mediastinum', presetIndex: 5 },
+        { key: '7', slug: 'ct-liver',       i18n: 'wlPreset.liver',      label: 'Liver', presetIndex: 6 },
+        { key: '8', slug: 'ct-spine',       i18n: 'wlPreset.spine',      label: 'Spine', presetIndex: 7 },
+        { key: '9', slug: 'ct-angio',       i18n: 'wlPreset.angio',      label: 'Angio', presetIndex: 8 },
+      ];
+      const items = ROWS.map(r => ({
+        key: r.key,
+        slug: r.slug,
+        // Resolve i18n at click time (toolbar locale toggle reactivity).
+        label: i18n.t(`Horus:${r.i18n}`, { defaultValue: r.label }),
+        onClick: () => {
+          commandsManager.run('setWindowLevelPreset', {
+            presetName: r.slug,
+            presetIndex: r.presetIndex,
+          });
+        },
+      }));
+      const onClose = () => uiDialogService.hide('wl-preset-menu');
+      // Defer show to next macrotask so an in-flight Radix dropdown auto-close
+      // (triggered when this command is dispatched from a chevron picker item)
+      // does NOT swallow our newly-opened dialog. Without the defer, the
+      // dropdown's outside-click fires synchronously after onSelect and hides
+      // the dialog before the user can see it.
+      uiDialogService.hide('wl-preset-menu');
+      setTimeout(() => {
+        uiDialogService.show({
+          id: 'wl-preset-menu',
+          showOverlay: false,
+          defaultPosition: { x: 100, y: 80 },
+          content: WindowLevelPresetsMenu,
+          shouldCloseOnEsc: true,
+          shouldCloseOnOverlayClick: true,
+          unstyled: true,
+          contentProps: {
+            items,
+            headerLabel: i18n.t('Horus:wlPreset.menuLabel', {
+              defaultValue: 'Window/Level presets (0-9)',
+            }),
+            onClose,
+          },
+        });
+      }, 50);
+    },
+  });
+
   const definitions = {
     retryAiAnalysis: {
       commandFn: actions.retryAiAnalysis,
@@ -159,6 +230,11 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
     },
     exportCineAsVideo: {
       commandFn: actions.exportCineAsVideo,
+      storeContexts: [],
+      options: {},
+    },
+    showWindowLevelPresetsMenu: {
+      commandFn: (actions as any).showWindowLevelPresetsMenu,
       storeContexts: [],
       options: {},
     },
