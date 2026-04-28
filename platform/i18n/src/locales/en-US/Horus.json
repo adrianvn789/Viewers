@@ -190,6 +190,9 @@
   "wlPreset.resetTo": "Reset to {{name}}",
   "wlPreset.error.apply": "Could not apply preset: viewport not ready.",
 
+  "mouseGlyph.activeAria": "Active mouse button: {{button}}",
+  "mouseGlyph.idleAria": "Mouse button binding: {{button}}",
+
   "hangingProtocol.applied": "Protocol: {{name}}",
   "hangingProtocol.default": "Default layout",
   "hangingProtocol.savedLayoutWins": "Using saved layout",

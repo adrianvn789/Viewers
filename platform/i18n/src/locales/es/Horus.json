@@ -190,6 +190,9 @@
   "wlPreset.resetTo": "Restablecer a {{name}}",
   "wlPreset.error.apply": "No se pudo aplicar el preset: la vista no esta lista.",
 
+  "mouseGlyph.activeAria": "Boton de raton activo: {{button}}",
+  "mouseGlyph.idleAria": "Asignacion de boton: {{button}}",
+
   "hangingProtocol.applied": "Protocolo: {{name}}",
   "hangingProtocol.default": "Disposicion por defecto",
   "hangingProtocol.savedLayoutWins": "Usando disposicion guardada",
