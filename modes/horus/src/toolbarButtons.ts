@@ -196,6 +196,7 @@ const navigationTools: Button[] = [
         'evaluate.cornerstoneTool',
         { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['wholeSlide'] },
       ],
+      mouseButton: 'M' as const, // D-06 + D-05 (middle-click W/L)
     },
   },
   {
@@ -219,6 +220,7 @@ const navigationTools: Button[] = [
       tooltip: i18n.t('Horus:Pan (M)'),
       commands: setToolActiveToolbar,
       evaluate: 'evaluate.cornerstoneTool',
+      mouseButton: 'L' as const, // D-06 + D-05 (left-click pans)
     },
   },
   {
@@ -231,6 +233,7 @@ const navigationTools: Button[] = [
       tooltip: i18n.t('Horus:Zoom (Z)'),
       commands: setToolActiveToolbar,
       evaluate: 'evaluate.cornerstoneTool',
+      mouseButton: 'R' as const, // D-06 + D-05 (right-click drag zooms)
     },
   },
   // Phase 04.4-05 OBS-07 — W/L Presets discoverability menu (UI-SPEC §C.3).

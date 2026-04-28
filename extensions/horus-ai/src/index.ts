@@ -9,6 +9,7 @@ import getCustomizationModule from './getCustomizationModule';
 import ToolbarDivider from './components/ToolbarDivider';
 import ToolbarOverflowChevron from './components/ToolbarOverflowChevron';
 import ToolbarAnonymizeButton from './components/ToolbarAnonymizeButton';
+import MouseButtonGlyph from './components/MouseButtonGlyph';
 import { TextAnnotationTool, SpineLabelTool } from './tools';
 import ShortcutOverlay from './components/ShortcutOverlay';
 
@@ -98,6 +99,15 @@ const horusAiExtension = {
         name: 'ohif.horusAnonymize',
         defaultComponent: () =>
           React.createElement(ToolbarAnonymizeButton, { servicesManager }),
+      },
+      // Phase 04.4-06 (D-06) — MouseButtonGlyph uiType.
+      // Resolved by Viewers/extensions/default/src/Toolbar/ToolButtonListWrapper.tsx
+      // via extensionManager.getModuleEntry('ohif.mouseButtonGlyph') so the
+      // cross-extension boundary stays inside the registered OHIF module graph
+      // (no relative ../../horus-ai import).
+      {
+        name: 'ohif.mouseButtonGlyph',
+        defaultComponent: MouseButtonGlyph,
       },
     ];
   },
