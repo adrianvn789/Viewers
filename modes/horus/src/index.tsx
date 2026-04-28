@@ -196,6 +196,87 @@ function horusOnModeEnter({
     });
   }
 
+  // ── D-04 — Phase 04.4 OBS-06: openMPRWindow command (RadiAnt-style) ──
+  // Opens MPR in a NEW browser window/tab so the original viewer layout
+  // stays intact. Reuses the existing /horus route + OHIF Mode URL-param
+  // resolution (Mode.tsx:72-73, 226-237 — lowercase `hangingprotocolid` +
+  // `stageid`). RESEARCH Pattern 3 + Pitfall 1.
+  //
+  // Threat mitigations:
+  //  • T-04.4-06 (Tabnabbing): window.open uses verbatim
+  //    '_blank','noopener,noreferrer' to break the opener reference (ASVS V3.4).
+  //  • T-04.4-06b (URL param injection): StudyInstanceUIDs validated against
+  //    a strict DICOM UID regex BEFORE being placed in the URL. The
+  //    hangingprotocolid is hard-coded to a one-element allowlist
+  //    (mprAnd3DVolumeViewport) — never sourced from user input.
+  if (!commandsManager.getCommand('openMPRWindow', 'DEFAULT')) {
+    commandsManager.registerCommand('DEFAULT', 'openMPRWindow', {
+      commandFn: () => {
+        const params = new URLSearchParams(window.location.search);
+        const studyUIDsRaw = params.get('StudyInstanceUIDs') || '';
+
+        // T-04.4-06b — UID validation. OHIF UID regex: digits separated by
+        // dots, up to 64 chars per UID, comma-separated for multi-study
+        // deep links.
+        const UID_RE = /^[0-9.]{1,64}(,[0-9.]{1,64})*$/;
+        if (!UID_RE.test(studyUIDsRaw)) {
+          const { uiNotificationService } = servicesManager.services;
+          uiNotificationService?.show({
+            title: i18n.t('Horus:mpr.popupBlocked.title'),
+            message: i18n.t('Horus:mpr.error.noStudy'),
+            type: 'error',
+            duration: 5000,
+          });
+          return;
+        }
+
+        // T-04.4-06b — hangingprotocolid allowlist (only mprAnd3DVolumeViewport
+        // accepted). Hard-coded constants — never threaded from user input.
+        const HANGING_PROTOCOL_ID = 'mprAnd3DVolumeViewport';
+        const STAGE_ID = 'mpr3Stage';
+        const lng = (i18n.language || 'en').startsWith('es') ? 'es' : 'en';
+
+        // RESEARCH Pitfall 1 — URL params MUST be lowercase
+        // (Mode.tsx reads lowerCaseSearchParams).
+        //
+        // Rule 1 deviation from plan must_haves (plan literal cited
+        // `${origin}/horus`): the OHIF Mode `routeName` is 'viewer' (see
+        // baseModeConfig.routeName below; horusRoute.path='horus' is the
+        // SUB-route inside the layout, not the top-level URL). The live
+        // top-level URL is `/viewer?StudyInstanceUIDs=…` (verified via
+        // tests/e2e/phase04.4-fixtures.js comments and buildModeRoutes.tsx
+        // which builds `${mode.routeName}` for the path). Hard-coding
+        // /horus here would 404 in the new window.
+        //
+        // Reuse the current page's pathname so we always open the same
+        // route the user is on (works regardless of whether we're on
+        // /viewer or any future route renaming).
+        const routePath = window.location.pathname || '/viewer';
+        const url =
+          `${window.location.origin}${routePath}` +
+          `?StudyInstanceUIDs=${encodeURIComponent(studyUIDsRaw)}` +
+          `&hangingprotocolid=${HANGING_PROTOCOL_ID}` +
+          `&stageid=${STAGE_ID}` +
+          `&lng=${lng}`;
+
+        // T-04.4-06 — tabnabbing mitigation. Verbatim flag string required
+        // (browsers parse '_blank','noopener,noreferrer' as the trigger to
+        // null out window.opener in the new window).
+        const popup = window.open(url, '_blank', 'noopener,noreferrer');
+
+        if (!popup || popup.closed) {
+          const { uiNotificationService } = servicesManager.services;
+          uiNotificationService?.show({
+            title: i18n.t('Horus:mpr.popupBlocked.title'),
+            message: i18n.t('Horus:mpr.popupBlocked.body'),
+            type: 'warning',
+            duration: 8000,
+          });
+        }
+      },
+    });
+  }
+
   // Set Spanish as default language on first visit.
   //
   // Why a separate key ('horus_lang_set')?

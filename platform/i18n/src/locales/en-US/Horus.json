@@ -193,6 +193,11 @@
   "mouseGlyph.activeAria": "Active mouse button: {{button}}",
   "mouseGlyph.idleAria": "Mouse button binding: {{button}}",
 
+  "MPR.openNewWindow": "Open MPR in new window",
+  "mpr.popupBlocked.title": "Pop-ups are blocked",
+  "mpr.popupBlocked.body": "Allow pop-ups for this site to open MPR in a new window.",
+  "mpr.error.noStudy": "Cannot open MPR: study not loaded.",
+
   "hangingProtocol.applied": "Protocol: {{name}}",
   "hangingProtocol.default": "Default layout",
   "hangingProtocol.savedLayoutWins": "Using saved layout",

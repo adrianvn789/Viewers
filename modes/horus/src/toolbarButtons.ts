@@ -608,21 +608,21 @@ const layoutDisplayTools: Button[] = [
 // Group 6: 3D + Export tools
 // --------------------------------------------------------------------------
 const threeDAndExportTools: Button[] = [
+  // Phase 04.4-07 OBS-06: MPRLayout opens MPR in a NEW browser window
+  // (RadiAnt-style, D-04). Command swapped from setHangingProtocol to
+  // openMPRWindow (registered in modes/horus/src/index.tsx horusOnModeEnter).
+  // The new command builds a tabnabbing-safe URL with lowercase
+  // hangingprotocolid + stageid so the OHIF Mode reader applies the
+  // mprAnd3DVolumeViewport HP inside the new window. The original viewer
+  // window's layout is left untouched.
   {
     id: 'MPRLayout',
     uiType: 'ohif.toolButton',
     props: {
       icon: 'icon-mpr',
       label: i18n.t('Horus:MPR'),
-      tooltip: i18n.t('Horus:MPR'),
-      commands: {
-        commandName: 'setHangingProtocol',
-        commandOptions: {
-          protocolId: 'mprAnd3DVolumeViewport',
-          stageId: 'mpr3Stage',
-          stageIndex: 0,
-        },
-      },
+      tooltip: i18n.t('Horus:MPR.openNewWindow'),
+      commands: 'openMPRWindow',
       evaluate: [
         'evaluate.action',
         { name: 'evaluate.modality.supported', supportedModalities: ['CT', 'MR'] },

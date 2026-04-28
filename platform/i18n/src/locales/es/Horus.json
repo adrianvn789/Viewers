@@ -193,6 +193,11 @@
   "mouseGlyph.activeAria": "Boton de raton activo: {{button}}",
   "mouseGlyph.idleAria": "Asignacion de boton: {{button}}",
 
+  "MPR.openNewWindow": "Abrir MPR en nueva ventana",
+  "mpr.popupBlocked.title": "Las ventanas emergentes estan bloqueadas",
+  "mpr.popupBlocked.body": "Permita las ventanas emergentes en este sitio para abrir MPR en una nueva pestana.",
+  "mpr.error.noStudy": "No se puede abrir MPR: el estudio no se ha cargado.",
+
   "hangingProtocol.applied": "Protocolo: {{name}}",
   "hangingProtocol.default": "Disposicion por defecto",
   "hangingProtocol.savedLayoutWins": "Usando disposicion guardada",
