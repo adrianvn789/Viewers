@@ -102,9 +102,12 @@ const horusAiExtension = {
       },
       // Phase 04.4-06 (D-06) — MouseButtonGlyph uiType.
       // Resolved by Viewers/extensions/default/src/Toolbar/ToolButtonListWrapper.tsx
-      // via extensionManager.getModuleEntry('ohif.mouseButtonGlyph') so the
-      // cross-extension boundary stays inside the registered OHIF module graph
-      // (no relative ../../horus-ai import).
+      // via toolbarService.getButtonComponentForUIType('ohif.mouseButtonGlyph')
+      // — the canonical OHIF lookup for getToolbarModule-registered uiTypes
+      // (extensionManager.getModuleEntry uses a different namespacing scheme
+      // and returns undefined for these entries — see Plan 04.4-06 Rule 1
+      // fix #2 in 04.4-06-SUMMARY.md). Stays inside the registered OHIF
+      // module graph (no relative ../../horus-ai import).
       {
         name: 'ohif.mouseButtonGlyph',
         defaultComponent: MouseButtonGlyph,
