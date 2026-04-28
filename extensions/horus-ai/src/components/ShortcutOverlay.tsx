@@ -85,7 +85,25 @@ const shortcutGroups: ShortcutGroup[] = [
       { key: 'Ctrl+0', labelKey: 'shortcut.zoomToFit' },
       { key: 'Ctrl+Z', labelKey: 'shortcut.undo' },
       { key: 'Ctrl+Y', labelKey: 'shortcut.redo' },
-      { key: '0-9', labelKey: 'shortcut.wlPresets' },
+    ],
+  },
+  // Phase 04.4-05 OBS-07 stitch — enumerate the 10 CT W/L preset hotkeys
+  // so the ?-overlay reflects the same 0-9 contract surfaced by the
+  // NavigationTools chevron WindowLevelPresetsMenu. Reuses the wlPreset.*
+  // i18n keys shipped by 04.4-05 — single source of truth for preset names.
+  {
+    titleKey: 'W/L Presets',
+    shortcuts: [
+      { key: '0', labelKey: 'wlPreset.softTissue' },
+      { key: '1', labelKey: 'wlPreset.softTissue' },
+      { key: '2', labelKey: 'wlPreset.lung' },
+      { key: '3', labelKey: 'wlPreset.bone' },
+      { key: '4', labelKey: 'wlPreset.brain' },
+      { key: '5', labelKey: 'wlPreset.abdomen' },
+      { key: '6', labelKey: 'wlPreset.mediastinum' },
+      { key: '7', labelKey: 'wlPreset.liver' },
+      { key: '8', labelKey: 'wlPreset.spine' },
+      { key: '9', labelKey: 'wlPreset.angio' },
     ],
   },
 ];
