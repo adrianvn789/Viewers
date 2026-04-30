@@ -336,10 +336,21 @@ function horusOnModeEnter({
         // which builds `${mode.routeName}` for the path). Hard-coding
         // /horus here would 404 in the new window.
         //
-        // Reuse the current page's pathname so we always open the same
-        // route the user is on (works regardless of whether we're on
-        // /viewer or any future route renaming).
-        const routePath = window.location.pathname || '/viewer';
+        // WR-07 (review fix 04.4): clamp the pathname to the known viewer
+        // suffix. Reusing `window.location.pathname` raw means a
+        // deeper-nested deployment (e.g. /app/viewer/foo) or a stale URL
+        // segment would 404 in the popup; the previous fallback
+        // `|| '/viewer'` only triggered for empty strings. Use the suffix
+        // match against `baseModeConfig.routeName` (`/viewer`) as the
+        // anchor, falling back to `/viewer` when the current path does
+        // not contain the viewer route.
+        const VIEWER_PATH = `/${baseModeConfig.routeName}`; // '/viewer'
+        const currentPath = window.location.pathname || '';
+        const routePath = currentPath.endsWith(VIEWER_PATH)
+          ? currentPath
+          : currentPath.includes(`${VIEWER_PATH}/`)
+            ? currentPath.slice(0, currentPath.indexOf(`${VIEWER_PATH}/`) + VIEWER_PATH.length)
+            : VIEWER_PATH;
         const url =
           `${window.location.origin}${routePath}` +
           `?StudyInstanceUIDs=${encodeURIComponent(studyUIDsRaw)}` +
