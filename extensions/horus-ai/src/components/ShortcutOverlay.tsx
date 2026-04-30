@@ -143,6 +143,10 @@ function KeyBadge({ keyName }: { keyName: string }) {
 export default function ShortcutOverlay() {
   const [visible, setVisible] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // WR-04 (review fix 04.4): track the previously-focused element so focus
+  // returns to it after the overlay closes (a11y "focus return" pattern).
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const { t } = useTranslation('Horus');
 
   const handleShow = useCallback(() => {
@@ -180,6 +184,58 @@ export default function ShortcutOverlay() {
     };
   }, [visible, handleClose]);
 
+  // WR-04 (review fix 04.4) — focus management.
+  // On open: remember the previously-focused element, then move focus into
+  // the dialog so screen readers announce the modal and Tab cycles inside.
+  // On close: restore focus to the original element so keyboard users land
+  // back where they started (e.g. the toolbar button or `?` trigger source).
+  useEffect(() => {
+    if (!visible) return;
+    previouslyFocusedRef.current = (document.activeElement as HTMLElement) || null;
+    // Defer to next paint so the dialog is mounted before we focus it.
+    const focusId = window.setTimeout(() => {
+      dialogRef.current?.focus();
+    }, 0);
+    return () => {
+      window.clearTimeout(focusId);
+      previouslyFocusedRef.current?.focus?.();
+    };
+  }, [visible]);
+
+  // WR-04 (review fix 04.4) — focus trap.
+  // Cycle Tab / Shift+Tab between the first and last focusable elements
+  // inside the dialog so keyboard users cannot escape the modal until they
+  // dismiss it (Esc / backdrop click).
+  useEffect(() => {
+    if (!visible) return;
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) {
+        // Keep focus on the dialog itself.
+        e.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (active === first || active === dialogRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleTab, true);
+    return () => {
+      window.removeEventListener('keydown', handleTab, true);
+    };
+  }, [visible]);
+
   // Close on click outside
   const handleBackdropClick = useCallback(
     (e: React.MouseEvent) => {
@@ -195,6 +251,7 @@ export default function ShortcutOverlay() {
   const overlay = (
     <div
       ref={overlayRef}
+      role="presentation"
       onClick={handleBackdropClick}
       style={{
         position: 'fixed',
@@ -208,6 +265,11 @@ export default function ShortcutOverlay() {
       }}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="horus-shortcut-overlay-title"
+        tabIndex={-1}
         style={{
           maxWidth: '900px',
           width: '95%',
@@ -218,6 +280,7 @@ export default function ShortcutOverlay() {
           backgroundColor: 'hsl(0, 0%, 10%)',
           border: '1px solid hsl(43, 74%, 49%)',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+          outline: 'none',
         }}
       >
         {/* Header */}
@@ -232,6 +295,7 @@ export default function ShortcutOverlay() {
           }}
         >
           <h2
+            id="horus-shortcut-overlay-title"
             style={{
               margin: 0,
               fontSize: '20px',
