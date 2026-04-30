@@ -207,6 +207,83 @@ function horusOnModeEnter({
     });
   }
 
+  // ── CR-02 (review fix 04.4): toggleFullScreen + toggleAnnotations ──
+  // Both commands are advertised by hotkeyBindings.ts (keys `f` and `f12`)
+  // and the ShortcutOverlay, but neither is registered in any extension
+  // loaded by Horus mode (`toggleAnnotations` only exists in the
+  // dicom-microscopy extension, which Horus does NOT depend on; and
+  // `toggleFullScreen` is not registered anywhere at all). Without these
+  // registrations the hotkeys silently no-op — which violates the global
+  // "UI Changes Must Be Visible" rule (a hotkey that does nothing IS broken
+  // UI).
+  if (!commandsManager.getCommand('toggleFullScreen', 'DEFAULT')) {
+    commandsManager.registerCommand('DEFAULT', 'toggleFullScreen', {
+      commandFn: () => {
+        const doc = document as Document & {
+          webkitFullscreenElement?: Element | null;
+          webkitExitFullscreen?: () => Promise<void>;
+        };
+        const docEl = document.documentElement as HTMLElement & {
+          webkitRequestFullscreen?: () => Promise<void>;
+        };
+        const inFullscreen = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+        try {
+          if (!inFullscreen) {
+            (docEl.requestFullscreen?.() ||
+              docEl.webkitRequestFullscreen?.())?.catch?.(() => {
+              /* user gesture missing or vendor block — silent */
+            });
+          } else {
+            (doc.exitFullscreen?.() ||
+              doc.webkitExitFullscreen?.())?.catch?.(() => {
+              /* silent */
+            });
+          }
+        } catch {
+          // Older browsers throw synchronously when fullscreen API is unavailable.
+        }
+      },
+    });
+  }
+
+  if (!commandsManager.getCommand('toggleAnnotations', 'DEFAULT')) {
+    // Tracks the current visibility so each press flips the state.
+    const toggleState = { hidden: false };
+    commandsManager.registerCommand('DEFAULT', 'toggleAnnotations', {
+      commandFn: () => {
+        toggleState.hidden = !toggleState.hidden;
+        // Toggle visibility of all annotation overlays via the Cornerstone
+        // tools annotation manager. The annotation module exposes
+        // setAnnotationVisibility(annotationUID, visible); iterating across
+        // all annotations is handled by the helper below. We resolve the
+        // import lazily to avoid pulling cornerstone-tools into the mode's
+        // synchronous import graph.
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const tools = require('@cornerstonejs/tools');
+          const annotationModule = tools?.annotation;
+          const stateMgr = annotationModule?.state;
+          const visibility = annotationModule?.visibility;
+          if (!stateMgr || !visibility) {
+            return;
+          }
+          const all = stateMgr.getAllAnnotations?.() || [];
+          all.forEach((a: { annotationUID?: string }) => {
+            if (a?.annotationUID) {
+              visibility.setAnnotationVisibility(a.annotationUID, !toggleState.hidden);
+            }
+          });
+          // Trigger a render across all viewports so the change is visible.
+          const renderingEngines = tools?.utilities?.getRenderingEngines?.() || [];
+          renderingEngines.forEach((re: { render?: () => void }) => re.render?.());
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.warn('[horus] toggleAnnotations: cornerstone-tools unavailable', err);
+        }
+      },
+    });
+  }
+
   // ── D-04 — Phase 04.4 OBS-06: openMPRWindow command (RadiAnt-style) ──
   // Opens MPR in a NEW browser window/tab so the original viewer layout
   // stays intact. Reuses the existing /horus route + OHIF Mode URL-param
