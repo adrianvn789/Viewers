@@ -12,8 +12,13 @@ import { useSystem } from '@ohif/core';
 
 interface ToolButtonListWrapperProps {
   buttonSection: string;
-  onInteraction?: (details: { itemId: string; commands?: Record<string, unknown> }) => void;
   id: string;
+  // WR-02 (review fix 04.4): the previous interface declared an
+  // `onInteraction` prop, but the function body re-binds onInteraction from
+  // useToolbar(...) via destructuring, shadowing the prop and silently
+  // discarding any caller-supplied handler. The toolbar service is the
+  // only canonical interaction sink for this component, so the prop has
+  // been removed to avoid future misuse.
 }
 
 /**
