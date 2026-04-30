@@ -148,17 +148,28 @@ function horusOnModeEnter({
   // Mode.tsx reads 'ohif.hotkeyBindings' AFTER onModeEnter and applies
   // them via hotkeysManager.setDefaultHotKeys(). By setting the
   // customization here, our RadiAnt bindings take effect automatically.
+  // ── D-07 — Phase 04.4 OBS-07: 9-row CT W/L preset list ────────────
+  // Extends cornerstone.windowLevelPresets with the full RadiAnt-parity CT
+  // preset table so hotkeys 5-9 actually resolve (commandsModule.ts:920-950
+  // reads modality-nested presets and matches presetName first, then falls
+  // back to Object.values(...)[presetIndex]). Default Cornerstone shipped only
+  // 5 CT entries — keys 5-9 silently no-op'd against that list.
+  //
+  // CR-01 (review fix 04.4): MUST merge against the existing customization
+  // (which already contains PT/MR/etc. defaults from
+  // cornerstone/.../defaultWindowLevelPresets.ts) instead of replacing it.
+  // CustomizationService._update only deep-merges when the new value uses
+  // immutability-helper $-keys; otherwise it returns newValue verbatim,
+  // wiping the modality keys we DON'T mention. Spreading the existing object
+  // preserves PT/MR/etc. so non-CT W/L preset lookups keep working.
+  const existingWindowLevelPresets =
+    (customizationService.getCustomization('cornerstone.windowLevelPresets') as
+      | Record<string, unknown>
+      | undefined) || {};
   customizationService.setCustomizations({
     'ohif.hotkeyBindings': horusHotkeyBindings,
-    // ── D-07 — Phase 04.4 OBS-07: 9-row CT W/L preset list ────────────
-    // Extends cornerstone.windowLevelPresets with the full RadiAnt-parity CT
-    // preset table so hotkeys 5-9 actually resolve (commandsModule.ts:920-950
-    // reads modality-nested presets and matches presetName first, then falls
-    // back to Object.values(...)[presetIndex]). Default Cornerstone shipped only
-    // 5 CT entries — keys 5-9 silently no-op'd against that list. PT/MR/etc.
-    // are intentionally NOT overridden so non-CT modalities still get their
-    // built-in defaults.
     'cornerstone.windowLevelPresets': {
+      ...existingWindowLevelPresets,
       CT: [
         { id: 'ct-soft-tissue', description: 'Soft tissue', window: '400',  level: '40'  },
         { id: 'ct-lung',        description: 'Lung',        window: '1500', level: '-600' },
