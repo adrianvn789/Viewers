@@ -178,6 +178,7 @@
   "remotePacs.jobs.failed": "Failed",
 
   "wlPreset.softTissue": "Soft tissue",
+  "wlPreset.softTissueReset": "Soft tissue (reset)",
   "wlPreset.lung": "Lung",
   "wlPreset.bone": "Bone",
   "wlPreset.brain": "Brain",

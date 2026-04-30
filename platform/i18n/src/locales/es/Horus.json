@@ -178,6 +178,7 @@
   "remotePacs.jobs.failed": "Fallido",
 
   "wlPreset.softTissue": "Tejido blando",
+  "wlPreset.softTissueReset": "Tejido blando (restablecer)",
   "wlPreset.lung": "Pulmon",
   "wlPreset.bone": "Hueso",
   "wlPreset.brain": "Cerebro",

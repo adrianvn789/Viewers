@@ -94,7 +94,12 @@ const shortcutGroups: ShortcutGroup[] = [
   {
     titleKey: 'W/L Presets',
     shortcuts: [
-      { key: '0', labelKey: 'wlPreset.softTissue' },
+      // WR-03 (review fix 04.4): differentiate the duplicate row that read as
+      // a typo. Key 0 is the "reset" alias for soft-tissue (UI-SPEC §C.3
+      // labels it "Soft tissue (reset)"); key 1 is the canonical soft-tissue
+      // preset. The new wlPreset.softTissueReset key matches the
+      // `getCommandsModule.ts` ROWS label so both surfaces stay in sync.
+      { key: '0', labelKey: 'wlPreset.softTissueReset' },
       { key: '1', labelKey: 'wlPreset.softTissue' },
       { key: '2', labelKey: 'wlPreset.lung' },
       { key: '3', labelKey: 'wlPreset.bone' },
