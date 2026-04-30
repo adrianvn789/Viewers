@@ -404,24 +404,35 @@ function horusOnModeEnter({
   const studyUIDs = urlParams.get('StudyInstanceUIDs');
   const primaryStudyUID = studyUIDs?.split(',')[0] || '';
 
+  // WR-08 (review fix 04.4) — capture timer IDs so onModeExit can clear
+  // them. Without cleanup, the deferred work below fires after the user
+  // has already left the mode (`_layoutPersistence` is null at that point;
+  // `applyProtocol` runs against a dismounted service tree).
+  const horusTimers: number[] = [];
+  (this as any)._horusTimers = horusTimers;
+
   if (primaryStudyUID) {
     const layoutPersistence = initLayoutPersistence(servicesManager, primaryStudyUID);
     (this as any)._layoutPersistence = layoutPersistence;
 
     // Restore saved layout after a short delay to ensure displaySets are loaded
-    setTimeout(() => layoutPersistence.restore(), 1000);
+    horusTimers.push(
+      window.setTimeout(() => layoutPersistence.restore(), 1000)
+    );
 
     // ── Anatomy-aware hanging protocol apply (Phase 04.3-03 / W5, W6) ──
     // Saved layout wins (useLayoutPersistence.restore above). When no saved
     // layout exists, applyProtocol asks the gateway for an anatomy-specific
     // OHIF v3 protocol (chest-ct, brain-mri, knee-mri, ...). Fire-and-forget
     // so first paint is never blocked; protocol re-arranges within ~500ms.
-    setTimeout(() => {
-      applyProtocol(servicesManager, primaryStudyUID).catch(err =>
-        // eslint-disable-next-line no-console
-        console.error('[mode] applyProtocol failed', err),
-      );
-    }, 1500);
+    horusTimers.push(
+      window.setTimeout(() => {
+        applyProtocol(servicesManager, primaryStudyUID).catch(err =>
+          // eslint-disable-next-line no-console
+          console.error('[mode] applyProtocol failed', err),
+        );
+      }, 1500)
+    );
   }
 
   // Register language toggle command
@@ -455,7 +466,22 @@ const baseModeConfig = {
   toolbarButtons: horusToolbarButtons,
   toolbarSections: horusToolbarSections,
   onModeEnter: horusOnModeEnter,
-  onModeExit: function ({ servicesManager, extensionManager }: withAppTypes) {
+  onModeExit: function ({ servicesManager, extensionManager, commandsManager }: withAppTypes) {
+    // WR-08 (review fix 04.4): clear deferred timers (layout restore +
+    // applyProtocol) before they fire against a dismounted service tree.
+    const horusTimers = (this as any)._horusTimers as number[] | undefined;
+    if (Array.isArray(horusTimers)) {
+      horusTimers.forEach(id => window.clearTimeout(id));
+      (this as any)._horusTimers = null;
+    }
+    // WR-08 — also cancel the W/L preset menu opener timer (50ms defer)
+    // and hide the dialog if it had already opened.
+    try {
+      commandsManager?.run?.('cancelWindowLevelPresetsMenu');
+    } catch {
+      // command may not be registered yet (mode never fully entered);
+      // safe to ignore on exit.
+    }
     // Save layout before exiting (best-effort, don't await in exit)
     if ((this as any)._layoutPersistence) {
       (this as any)._layoutPersistence.saveNow();

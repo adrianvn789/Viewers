@@ -156,6 +156,12 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
   // setWindowLevelPreset with the canonical presetName. Dialog shape mirrors
   // the existing seriesContextMenu pattern (uiDialogService.show with a custom
   // React component).
+  //
+  // WR-08 (review fix 04.4): track the opener `setTimeout` ID so a rapid
+  // re-trigger (chevron click → menu opens → click again before 50ms
+  // settles) does not stack timers and re-show twice. The timer is also
+  // cleared when the mode exits via the cleanup hook the command exposes.
+  let pendingOpenTimer: number | null = null;
   Object.assign(actions, {
     showWindowLevelPresetsMenu: () => {
       const { uiDialogService } = servicesManager.services;
@@ -196,7 +202,11 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
       // dropdown's outside-click fires synchronously after onSelect and hides
       // the dialog before the user can see it.
       uiDialogService.hide('wl-preset-menu');
-      setTimeout(() => {
+      if (pendingOpenTimer !== null) {
+        window.clearTimeout(pendingOpenTimer);
+      }
+      pendingOpenTimer = window.setTimeout(() => {
+        pendingOpenTimer = null;
         uiDialogService.show({
           id: 'wl-preset-menu',
           showOverlay: false,
@@ -214,6 +224,17 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
           },
         });
       }, 50);
+    },
+    // WR-08 (review fix 04.4): allow callers (e.g. the mode's onModeExit
+    // hook) to cancel any pending opener timer before the dialog fires
+    // against a dismounted service tree.
+    cancelWindowLevelPresetsMenu: () => {
+      if (pendingOpenTimer !== null) {
+        window.clearTimeout(pendingOpenTimer);
+        pendingOpenTimer = null;
+      }
+      const { uiDialogService } = servicesManager.services;
+      uiDialogService?.hide?.('wl-preset-menu');
     },
   });
 
@@ -235,6 +256,11 @@ const commandsModule = ({ commandsManager, servicesManager }: withAppTypes) => {
     },
     showWindowLevelPresetsMenu: {
       commandFn: (actions as any).showWindowLevelPresetsMenu,
+      storeContexts: [],
+      options: {},
+    },
+    cancelWindowLevelPresetsMenu: {
+      commandFn: (actions as any).cancelWindowLevelPresetsMenu,
       storeContexts: [],
       options: {},
     },
