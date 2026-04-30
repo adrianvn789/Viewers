@@ -91,6 +91,12 @@ export function buildSeriesMenuItems(
  * - Gold checkmark for active series
  * - Proper spacing and shadow
  */
+// WR-05 (review fix 04.4) — keyboard accessibility for the series context
+// menu. The right-click trigger is intentionally pointer-driven; once the
+// menu opens, however, keyboard users must be able to choose a series.
+// Add role="menu" + role="menuitem" + Up/Down/Enter/Esc handling so the
+// menu has a full a11y path. The first non-disabled item receives focus
+// on mount so screen readers announce the menu opening.
 const SeriesContextMenu = ({
   items,
   onClose,
@@ -98,12 +104,51 @@ const SeriesContextMenu = ({
   items: SeriesMenuItem[];
   onClose: () => void;
 }) => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const firstEnabled = containerRef.current?.querySelector<HTMLElement>(
+      '[role="menuitem"]:not([aria-disabled="true"])'
+    );
+    firstEnabled?.focus();
+  }, []);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const focusables = Array.from(
+      containerRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"])'
+      ) || []
+    );
+    if (focusables.length === 0) return;
+    const currentIndex = focusables.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusables[(currentIndex + 1 + focusables.length) % focusables.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusables[(currentIndex - 1 + focusables.length) % focusables.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusables[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusables[focusables.length - 1]?.focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
   return (
     <div
+      ref={containerRef}
       data-cy="series-context-menu"
+      role="menu"
+      aria-label="Series"
       className="z-50 w-[280px] max-h-[320px] overflow-y-auto rounded-[6px] border border-[hsl(0,0%,15%)] bg-[hsl(0,0%,10%)]"
       style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
       onContextMenu={e => e.preventDefault()}
+      onKeyDown={handleKeyDown}
     >
       {/* Header */}
       <div className="px-2 py-2 text-[13px] font-semibold text-[hsl(0,0%,54%)] border-b border-[hsl(0,0%,15%)]">
@@ -114,11 +159,20 @@ const SeriesContextMenu = ({
         <div
           key={index}
           data-cy="series-context-menu-item"
+          role="menuitem"
+          aria-disabled={item.disabled || undefined}
+          tabIndex={item.disabled ? -1 : 0}
           onClick={() => !item.disabled && item.action()}
+          onKeyDown={e => {
+            if (!item.disabled && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              item.action();
+            }
+          }}
           className={`flex items-center h-[36px] px-2 text-[13px] transition-colors duration-100 ${
             item.disabled
               ? 'text-[hsl(0,0%,54%)] pointer-events-none'
-              : 'text-[hsl(0,0%,91%)] cursor-pointer hover:bg-[hsl(0,0%,15%)]'
+              : 'text-[hsl(0,0%,91%)] cursor-pointer hover:bg-[hsl(0,0%,15%)] focus:bg-[hsl(0,0%,15%)] focus:outline-none focus:ring-1 focus:ring-[hsl(43,74%,49%)]'
           }`}
         >
           {/* Checkmark column: 16px wide */}
