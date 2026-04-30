@@ -924,9 +924,18 @@ function commandsModule({
 
       const activeViewport = viewportGridService.getActiveViewportId();
       const viewport = cornerstoneViewportService.getCornerstoneViewport(activeViewport);
-      const metadata = viewport.getImageData().metadata;
 
-      const modality = metadata.Modality;
+      // WR-06 (review fix 04.4) — guard against viewports without image data
+      // (volume3d, mounting/unmounting viewports, segmentation-only viewports).
+      // The Horus 0-9 W/L preset hotkeys are always-on, so we now hit this
+      // path much more often; an unguarded `viewport.getImageData()` throws
+      // `Cannot read properties of undefined` and bubbles into Mousetrap.
+      if (!viewport || typeof viewport.getImageData !== 'function') {
+        return;
+      }
+      const imageData = viewport.getImageData();
+      const metadata = imageData?.metadata;
+      const modality = metadata?.Modality;
 
       if (!modality) {
         return;
@@ -938,9 +947,23 @@ function commandsModule({
         return;
       }
 
+      // WR-01 (review fix 04.4) — presetName resolution.
+      // The customization shipped by Horus mode (and the cornerstone default)
+      // stores presets as `Array<{ id, ... }>`, so `arr[presetName]` returns
+      // undefined for any non-numeric string and the lookup silently falls
+      // back to presetIndex on every call. Match by `id` first when the
+      // customization is array-shaped so the slugs in hotkeyBindings.ts /
+      // getCommandsModule.ts ROWS are actually load-bearing; fall back to
+      // presetIndex for legacy / object-shaped customizations.
       const windowLevelPreset =
-        windowLevelPresetForModality[presetName] ??
+        (Array.isArray(windowLevelPresetForModality)
+          ? windowLevelPresetForModality.find(p => p?.id === presetName)
+          : windowLevelPresetForModality[presetName]) ??
         Object.values(windowLevelPresetForModality)[presetIndex];
+
+      if (!windowLevelPreset) {
+        return;
+      }
 
       actions.setViewportWindowLevel({
         viewportId: activeViewport,
