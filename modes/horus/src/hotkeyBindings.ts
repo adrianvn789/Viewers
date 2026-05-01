@@ -296,9 +296,15 @@ const horusHotkeyBindings = [
   },
 
   // ── W/L Presets (0-9) ────────────────────────────────────────────
+  // Key 0 carries `isReset: true` so its commandOptions hash differs from key 1.
+  // OHIF HotkeysManager hashes by { commandName, commandOptions } and silently
+  // unregisters duplicate-hash bindings; without the marker, key '0' loses to
+  // key '1' (both target ct-soft-tissue with the same options) and never fires.
+  // setWindowLevelPreset destructures only presetName/presetIndex, so the extra
+  // marker is ignored at runtime.
   {
     commandName: 'setWindowLevelPreset',
-    commandOptions: { presetName: 'ct-soft-tissue', presetIndex: 0 },
+    commandOptions: { presetName: 'ct-soft-tissue', presetIndex: 0, isReset: true },
     label: 'W/L Default',
     keys: ['0'],
   },
