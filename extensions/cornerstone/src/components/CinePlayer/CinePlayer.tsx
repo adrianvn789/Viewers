@@ -18,37 +18,28 @@ function WrappedCinePlayer({
   const [appConfig] = useAppConfig();
   const isMountedRef = useRef(null);
 
-  // Use refs to access current values without triggering effect re-runs.
-  // This prevents the stop/start cycle that causes cine flickering.
-  const cinesRef = useRef(cines);
-  cinesRef.current = cines;
-
-  const isCineEnabledRef = useRef(isCineEnabled);
-  isCineEnabledRef.current = isCineEnabled;
-
-  const cineHandler = useCallback(() => {
-    const currentCines = cinesRef.current;
-    if (!currentCines?.[viewportId] || !enabledVPElement) {
+  const cineHandler = () => {
+    if (!cines?.[viewportId] || !enabledVPElement) {
       return;
     }
 
-    const { isPlaying = false, frameRate = 24 } = currentCines[viewportId];
+    const { isPlaying = false, frameRate = 24 } = cines[viewportId];
     const validFrameRate = Math.max(frameRate, 1);
 
     return isPlaying
       ? cineService.playClip(enabledVPElement, { framesPerSecond: validFrameRate, viewportId })
       : cineService.stopClip(enabledVPElement);
-  }, [viewportId, enabledVPElement, cineService]);
+  };
 
   const newDisplaySetHandler = useCallback(() => {
-    if (!enabledVPElement || !isCineEnabledRef.current) {
+    if (!enabledVPElement || !isCineEnabled) {
       return;
     }
 
     const { viewports } = viewportGridService.getState();
     const { displaySetInstanceUIDs } = viewports.get(viewportId);
     let frameRate = 24;
-    let isPlaying = cinesRef.current[viewportId]?.isPlaying || false;
+    let isPlaying = cines[viewportId]?.isPlaying || false;
     displaySetInstanceUIDs.forEach(displaySetInstanceUID => {
       const displaySet = displaySetService.getDisplaySetByUID(displaySetInstanceUID);
 
@@ -81,7 +72,7 @@ function WrappedCinePlayer({
     }
     cineService.setCine({ id: viewportId, isPlaying, frameRate });
     setNewStackFrameRate(frameRate);
-  }, [displaySetService, viewportId, viewportGridService, enabledVPElement, appConfig, cineService]);
+  }, [displaySetService, viewportId, viewportGridService, cines, isCineEnabled, enabledVPElement]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -130,37 +121,25 @@ function WrappedCinePlayer({
     };
   }, [enabledVPElement, newDisplaySetHandler, viewportId]);
 
-  // Track the cine state for this viewport and call playClip/stopClip only
-  // when isPlaying or frameRate actually changes — not on every cines
-  // reference update.  This prevents the stop-then-start cycle that caused
-  // visible flickering.
-  const prevCineRef = useRef<{ isPlaying: boolean; frameRate: number } | null>(null);
-
+  /**
+   * Track cine state changes and call playClip/stopClip accordingly.
+   *
+   * NOTE: The cleanup intentionally does NOT call stopClip(). The original
+   * OHIF code had a stopClip in cleanup which caused visible flickering:
+   * every time the `cines` reference changed, React would run cleanup
+   * (stopClip) then re-run the effect (playClip), creating a stop-start
+   * cycle. Since playClip() internally already calls _stopClip() before
+   * starting a new interval, the explicit cleanup stopClip is redundant.
+   * Stopping is handled by cineHandler() when isPlaying becomes false.
+   * Component unmount cleanup is handled by the event-listener effect above
+   * (sets isPlaying: false).
+   */
   useEffect(() => {
-    if (!enabledVPElement || !isMountedRef.current) {
+    if (!cines || !cines[viewportId] || !enabledVPElement || !isMountedRef.current) {
       return;
     }
 
-    const currentCine = cines?.[viewportId];
-    if (!currentCine) {
-      return;
-    }
-
-    const prev = prevCineRef.current;
-    const isPlaying = currentCine.isPlaying ?? false;
-    const frameRate = currentCine.frameRate ?? 24;
-
-    // Only call cineHandler when the play state or frame rate actually changed
-    if (prev && prev.isPlaying === isPlaying && prev.frameRate === frameRate) {
-      return;
-    }
-
-    prevCineRef.current = { isPlaying, frameRate };
     cineHandler();
-
-    return () => {
-      cineService.stopClip(enabledVPElement, { viewportId });
-    };
   }, [cines, viewportId, cineService, enabledVPElement, cineHandler]);
 
   if (!isCineEnabled) {
