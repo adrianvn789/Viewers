@@ -1,6 +1,8 @@
-import { AnnotationTool } from '@cornerstonejs/tools';
+import { AnnotationTool, annotation, utilities } from '@cornerstonejs/tools';
 import type { Types } from '@cornerstonejs/core';
-import { drawing, state } from '@cornerstonejs/tools/utilities';
+
+const { state: annotationState } = annotation;
+const { drawing } = utilities;
 
 /**
  * Vertebra label sequence: Cervical -> Thoracic -> Lumbar -> Sacral.
@@ -127,7 +129,7 @@ class SpineLabelTool extends AnnotationTool {
       },
     };
 
-    state.getAnnotationManager().addAnnotation(annotation);
+    annotationState.getAnnotationManager().addAnnotation(annotation);
 
     // Advance to next vertebra for the next click
     this._nextLabelIndex = (this._nextLabelIndex + 1) % VERTEBRA_LABELS.length;
@@ -308,9 +310,11 @@ class SpineLabelTool extends AnnotationTool {
    * Get annotations for the current viewport.
    */
   private _getAnnotations(enabledElement: any) {
-    return state
-      .getAnnotationManager()
-      .getAnnotations(this.getToolName(), enabledElement.FrameOfReferenceUID);
+    const manager = annotationState.getAnnotationManager?.();
+    if (!manager) {
+      return [];
+    }
+    return manager.getAnnotations(this.getToolName(), enabledElement.FrameOfReferenceUID);
   }
 
   _getTextLines = (data: any): string[] => {

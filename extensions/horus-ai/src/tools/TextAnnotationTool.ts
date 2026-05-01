@@ -1,10 +1,8 @@
-import { AnnotationTool } from '@cornerstonejs/tools';
+import { AnnotationTool, annotation, utilities } from '@cornerstonejs/tools';
 import type { Types } from '@cornerstonejs/core';
-import {
-  drawing,
-  state,
-  annotation as annotationUtils,
-} from '@cornerstonejs/tools/utilities';
+
+const { state: annotationState } = annotation;
+const { drawing } = utilities;
 
 /**
  * TextAnnotationTool -- Places free text labels anywhere on the image.
@@ -88,7 +86,7 @@ class TextAnnotationTool extends AnnotationTool {
     };
 
     // Add the annotation to the state so it is tracked
-    state.getAnnotationManager().addAnnotation(annotation);
+    annotationState.getAnnotationManager().addAnnotation(annotation);
 
     // Prompt user for text via the same dialog as ArrowAnnotate
     this._promptForText((text: string) => {
@@ -97,7 +95,7 @@ class TextAnnotationTool extends AnnotationTool {
         annotation.data.label = text.trim();
       } else {
         // User cancelled -- remove the annotation
-        state.getAnnotationManager().removeAnnotation(annotation.annotationUID);
+        annotationState.getAnnotationManager().removeAnnotation(annotation.annotationUID);
       }
       // Trigger re-render
       const enabledElement = evt.detail?.element;
@@ -248,9 +246,11 @@ class TextAnnotationTool extends AnnotationTool {
    * Get the annotations for the current viewport / frame of reference.
    */
   private _getAnnotations(enabledElement: any) {
-    return state
-      .getAnnotationManager()
-      .getAnnotations(this.getToolName(), enabledElement.FrameOfReferenceUID);
+    const manager = annotationState.getAnnotationManager?.();
+    if (!manager) {
+      return [];
+    }
+    return manager.getAnnotations(this.getToolName(), enabledElement.FrameOfReferenceUID);
   }
 
   // Required stubs for AnnotationTool interface
